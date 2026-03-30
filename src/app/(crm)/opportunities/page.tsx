@@ -161,6 +161,7 @@ const Opportunities = () => {
 					nextLabel={<ChevronRight size={18} />}
 					breakLabel="..."
 					pageCount={pageCount}
+					forcePage={currentPage}
 					marginPagesDisplayed={1}
 					pageRangeDisplayed={2}
 					onPageChange={handlePageClick}
