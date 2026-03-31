@@ -120,7 +120,7 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 	if (!isOpen) return null;
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+		<div className="fixed inset-0 z-100 flex items-center justify-center p-4">
 			<div
 				className="absolute inset-0 bg-[#2F4F4D]/98 backdrop-blur-md"
 				onClick={handleClose}
@@ -352,12 +352,12 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 						{/* 4. Settings */}
 						<section className="pt-16 space-y-12 pb-12">
 							<div className="flex items-center gap-4 text-[#DBD6AC]/20">
-								<div className="h-[1px] flex-1 bg-current" />
+								<div className="h-px flex-1 bg-current" />
 								<Settings size={14} />
 								<span className="text-[9px] uppercase tracking-[0.4em] font-bold">
 									Post Settings
 								</span>
-								<div className="h-[1px] flex-1 bg-current" />
+								<div className="h-px flex-1 bg-current" />
 							</div>
 
 							<div className="grid grid-cols-1 gap-10">

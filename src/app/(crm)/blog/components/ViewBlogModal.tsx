@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Calendar, Globe, FileText, Info, BarChart } from "lucide-react";
+import { X, Calendar, Globe, FileText } from "lucide-react";
 import Image from "next/image";
 import { format } from "date-fns";
 import { BlogEntry } from "../data/MOCK_BLOGS";
@@ -15,7 +15,7 @@ const ViewBlogModal = ({ blog, isOpen, onClose }: ViewBlogModalProps) => {
 	if (!blog || !isOpen) return null;
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6">
+		<div className="fixed inset-0 z-100 flex items-center justify-center p-4 md:p-6">
 			<div
 				className="absolute inset-0 bg-[#2F4F4D]/95 backdrop-blur-md"
 				onClick={onClose}
@@ -30,14 +30,14 @@ const ViewBlogModal = ({ blog, isOpen, onClose }: ViewBlogModalProps) => {
 				</button>
 
 				<div className="flex-1 overflow-y-auto custom-scrollbar">
-					<div className="relative h-[400px] w-full">
+					<div className="relative h-100 w-full">
 						<Image
 							src={blog.image}
 							alt={blog.title}
 							fill
 							className="object-cover opacity-80"
 						/>
-						<div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#2F4F4D]/20 to-[#2F4F4D]" />
+						<div className="absolute inset-0 bg-linear-to-b from-transparent via-[#2F4F4D]/20 to-[#2F4F4D]" />
 
 						<div className="absolute bottom-10 left-10 right-10">
 							<span className="px-3 py-1 bg-[#DBD6AC] text-[#2F4F4D] text-[10px] font-bold tracking-[0.3em] uppercase mb-6 inline-block">
