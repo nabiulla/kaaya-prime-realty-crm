@@ -99,7 +99,7 @@ const Opportunities = () => {
 							className="group border border-[#DBD6AC]/20 bg-[#DBD6AC]/5 flex flex-col relative overflow-hidden"
 						>
 							{/* Status Badge */}
-							<div className="absolute top-4 right-4 z-[5] bg-[#DBD6AC] text-[#2F4F4D] text-[9px] font-bold px-2 py-1 uppercase tracking-tighter">
+							<div className="absolute top-4 right-4 z-5 bg-[#DBD6AC] text-[#2F4F4D] text-[9px] font-bold px-2 py-1 uppercase tracking-tighter">
 								{opt.status}
 							</div>
 

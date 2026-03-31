@@ -92,7 +92,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 	};
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant text-[#DBD6AC]">
+		<div className="fixed inset-0 z-100 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant text-[#DBD6AC]">
 			<div className="bg-[#2F4F4D] border border-[#DBD6AC]/30 w-full max-w-2xl max-h-[90vh] overflow-hidden relative shadow-2xl flex flex-col">
 				{/* Header */}
 				<div className="p-6 border-b border-[#DBD6AC]/20 flex justify-between items-center bg-[#DBD6AC] text-[#2F4F4D]">
@@ -232,7 +232,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 									className="flex items-center justify-between bg-[#DBD6AC]/10 p-3 border border-[#DBD6AC]/10"
 								>
 									<div className="flex items-center gap-3 overflow-hidden text-[#DBD6AC]">
-										<div className="w-10 h-10 relative flex-shrink-0 overflow-hidden bg-black/20">
+										<div className="w-10 h-10 relative shrink-0 overflow-hidden bg-black/20">
 											<Image
 												src={getPreview(file)}
 												alt={file.name}
