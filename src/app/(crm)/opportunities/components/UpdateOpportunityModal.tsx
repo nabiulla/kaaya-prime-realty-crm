@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import {
 	X,
 	Image as ImageIcon,
@@ -63,12 +63,11 @@ const UpdateOpportunityModal = ({
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		// Construct final payload
 		const updatedData = {
 			id: opportunity._id,
 			...formData,
 		};
-		console.log("Updating Asset:", updatedData);
+		console.log("Updating Project:", updatedData);
 		onClose();
 	};
 
@@ -79,10 +78,10 @@ const UpdateOpportunityModal = ({
 				<div className="p-6 border-b border-[#DBD6AC]/20 flex justify-between items-center bg-[#DBD6AC] text-[#2F4F4D]">
 					<div>
 						<h2 className="text-xl font-bold uppercase tracking-[0.2em]">
-							Update Asset
+							Update Project
 						</h2>
 						<p className="text-[10px] uppercase tracking-widest opacity-70 font-sans font-bold">
-							Modifying: {opportunity._id}
+							Modifying: {opportunity.title}
 						</p>
 					</div>
 					<button
