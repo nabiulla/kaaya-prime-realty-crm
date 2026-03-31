@@ -52,7 +52,7 @@ export default function LoginPage() {
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.8, ease: "easeOut" }}
-				className="w-full max-w-[440px] z-10"
+				className="w-full max-w-110 z-10"
 			>
 				{/* Logo Section */}
 				<div className="flex flex-col items-center text-center">
@@ -73,16 +73,16 @@ export default function LoginPage() {
 						Login
 					</h1>
 					<div className="flex items-center justify-center gap-3 mt-2">
-						<span className="h-[1px] w-8 bg-[#DBD6AC]/20" />
+						<span className="h-px w-8 bg-[#DBD6AC]/20" />
 						<p className="text-[#DBD6AC]/40 text-[10px] uppercase tracking-[0.3em] font-light">
 							Secure Terminal Access
 						</p>
-						<span className="h-[1px] w-8 bg-[#DBD6AC]/20" />
+						<span className="h-px w-8 bg-[#DBD6AC]/20" />
 					</div>
 				</div>
 
 				{/* Login Card */}
-				<div className="bg-white/[0.03] backdrop-blur-xl border border-[#DBD6AC]/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
+				<div className="bg-white/3 backdrop-blur-xl border border-[#DBD6AC]/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
 					{/* Subtle Internal Glow */}
 					<div className="absolute -top-24 -right-24 w-48 h-48 bg-[#DBD6AC]/5 blur-3xl rounded-full transition-opacity group-hover:opacity-100 opacity-50" />
 

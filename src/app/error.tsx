@@ -115,7 +115,7 @@ export default function Error({
 										</div>
 
 										<div
-											className="bg-black/20 backdrop-blur-md rounded-xl p-6 border border-[#DBD6AC]/5 font-mono text-[12px] leading-relaxed text-[#DBD6AC]/50 max-h-[300px] overflow-y-auto"
+											className="bg-black/20 backdrop-blur-md rounded-xl p-6 border border-[#DBD6AC]/5 font-mono text-[12px] leading-relaxed text-[#DBD6AC]/50 max-h-75 overflow-y-auto"
 											style={{
 												msOverflowStyle:
 													"none" /* IE and Edge */,
