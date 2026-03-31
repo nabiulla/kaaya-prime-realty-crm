@@ -128,7 +128,7 @@ const Areas = () => {
 									fill
 									className="object-cover group-hover:scale-105 transition-all duration-1000"
 								/>
-								<div className="absolute inset-0 bg-gradient-to-t from-[#2F4F4D] to-transparent opacity-60" />
+								<div className="absolute inset-0 bg-linear-to-t from-[#2F4F4D] to-transparent opacity-60" />
 
 								<div className="absolute bottom-4 left-4 flex flex-col">
 									<span className="text-[10px] uppercase tracking-[0.3em] font-sans font-bold opacity-60">

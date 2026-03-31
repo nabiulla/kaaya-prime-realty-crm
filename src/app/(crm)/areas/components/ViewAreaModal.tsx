@@ -21,7 +21,7 @@ const ViewAreaModal = ({ area, isOpen, onClose }: ViewAreaModalProps) => {
 	if (!isOpen || !area) return null;
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center p-0 md:p-10">
+		<div className="fixed inset-0 z-100 flex items-center justify-center p-0 md:p-10">
 			<div
 				className="absolute inset-0 bg-[#1A2E2C]/95 backdrop-blur-xl transition-opacity"
 				onClick={onClose}
@@ -30,7 +30,7 @@ const ViewAreaModal = ({ area, isOpen, onClose }: ViewAreaModalProps) => {
 			<div className="relative w-full h-full md:h-auto max-w-6xl md:max-h-[85vh] overflow-hidden bg-[#2F4F4D] border-0 md:border md:border-[#DBD6AC]/20 shadow-[0_0_50px_rgba(0,0,0,0.5)] flex flex-col md:flex-row text-[#DBD6AC] font-cormorant">
 				<button
 					onClick={onClose}
-					className="absolute top-4 right-4 md:top-6 md:right-6 z-[110] p-3 bg-[#2F4F4D]/80 backdrop-blur-md border border-[#DBD6AC]/20 hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-500 group cursor-pointer"
+					className="absolute top-4 right-4 md:top-6 md:right-6 z-110 p-3 bg-[#2F4F4D]/80 backdrop-blur-md border border-[#DBD6AC]/20 hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-500 group cursor-pointer"
 				>
 					<X
 						size={20}
@@ -47,7 +47,7 @@ const ViewAreaModal = ({ area, isOpen, onClose }: ViewAreaModalProps) => {
 						className="object-cover"
 						priority
 					/>
-					<div className="absolute inset-0 bg-gradient-to-t from-[#2F4F4D] via-transparent to-transparent md:bg-gradient-to-r md:from-[#2F4F4D]/40" />
+					<div className="absolute inset-0 bg-linear-to-t from-[#2F4F4D] via-transparent to-transparent md:bg-linear-to-r md:from-[#2F4F4D]/40" />
 
 					<div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10 md:right-10">
 						<h2 className="text-3xl md:text-5xl lg:text-6xl font-bold uppercase tracking-tighter leading-none">
@@ -114,7 +114,7 @@ const ViewAreaModal = ({ area, isOpen, onClose }: ViewAreaModalProps) => {
 										SEO
 									</h4>
 								</div>
-								<div className="space-y-4 bg-[#DBD6AC]/[0.03] p-4 md:p-6 border-l border-[#DBD6AC]/20">
+								<div className="space-y-4 bg-[#DBD6AC]/3 p-4 md:p-6 border-l border-[#DBD6AC]/20">
 									<div className="group">
 										<label className="text-[8px] uppercase tracking-widest text-[#DBD6AC]/40 block mb-1 font-bold">
 											Meta Title

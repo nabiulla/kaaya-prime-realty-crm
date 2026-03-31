@@ -89,7 +89,7 @@ const UpdateAreaModal = ({
 	};
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/95 backdrop-blur-sm font-cormorant text-[#DBD6AC]">
+		<div className="fixed inset-0 z-100 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/95 backdrop-blur-sm font-cormorant text-[#DBD6AC]">
 			<div className="bg-[#2F4F4D] border border-[#DBD6AC]/20 w-full max-w-3xl max-h-[92vh] overflow-hidden relative shadow-2xl flex flex-col">
 				{/* --- HEADER --- */}
 				<div className="p-6 border-b border-[#DBD6AC]/10 flex justify-between items-center bg-[#DBD6AC] text-[#2F4F4D]">
