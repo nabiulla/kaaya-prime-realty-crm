@@ -1,6 +1,7 @@
 export interface Opportunity {
 	_id: string;
 	title: string;
+	slug: string;
 	description: string;
 	location: string;
 	images: string[];
@@ -12,6 +13,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "101",
 		title: "Azure Bay Residencies",
+		slug: "azure-bay-residencies",
 		description:
 			"Premium waterfront development with 45 luxury units and private docking.",
 		location: "Mumbai, South Coastal",
@@ -26,6 +28,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "102",
 		title: "The Vertical Forest",
+		slug: "the-vertical-forest",
 		description:
 			"Sustainable skyscraper featuring 2000+ species of plants and smart-grid integration.",
 		location: "Bangalore, Tech Hub",
@@ -38,6 +41,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "103",
 		title: "Echo Valley Villas",
+		slug: "echo-valley-villas",
 		description:
 			"Secluded hilltop villas with infinity pools and 360-degree mountain views.",
 		location: "Pune, Sahyadri Range",
@@ -50,6 +54,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "104",
 		title: "Onyx Business Square",
+		slug: "onyx-business-square",
 		description:
 			"Grade-A commercial space with LEED Platinum certification and heli-pad.",
 		location: "Gurugram, Cyber City",
@@ -62,6 +67,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "105",
 		title: "The Marigold Estate",
+		slug: "the-marigold-estate",
 		description:
 			"Heritage-inspired luxury township spread across 50 acres of landscaped gardens.",
 		location: "Jaipur, Golden Triangle",
@@ -74,6 +80,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "106",
 		title: "Skyline Loft Phase II",
+		slug: "skyline-loft-phase-ii",
 		description:
 			"Industrial style lofts for the modern urban professional with high ceilings.",
 		location: "Hyderabad, HITEC City",
@@ -86,6 +93,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "107",
 		title: "Obsidian Heights",
+		slug: "obsidian-heights",
 		description:
 			"Minimalist black-facade apartments overlooking the central business district.",
 		location: "Chennai, OMR",
@@ -98,6 +106,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "108",
 		title: "Terra Cotta Enclave",
+		slug: "terra-cotta-enclave",
 		description:
 			"Luxury eco-resort style living with sustainable mud-brick architecture.",
 		location: "Goa, North Coast",
@@ -110,6 +119,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "109",
 		title: "Prism Corporate Park",
+		slug: "prism-corporate-park",
 		description:
 			"Modern office complex with all-glass architecture and communal tech-zones.",
 		location: "Noida, Sector 62",
@@ -122,6 +132,7 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
 	{
 		_id: "110",
 		title: "The Ivory Pavillion",
+		slug: "the-ivory-pavillion",
 		description:
 			"Exclusive banquet and event space with colonial-era design influences.",
 		location: "Kolkata, Park Street",

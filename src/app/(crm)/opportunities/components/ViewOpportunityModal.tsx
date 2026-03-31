@@ -12,6 +12,7 @@ import Gallery from "@/components/Gallery";
 interface Opportunity {
 	_id: string;
 	title: string;
+	slug: string;
 	description: string;
 	location: string;
 	images: string[];
@@ -74,7 +75,7 @@ const ViewOpportunityModal = ({
 							</p>
 						</div>
 
-						<div className="grid grid-cols-2 gap-4 pt-6 border-t border-[#DBD6AC]/10">
+						<div className="grid md:grid-cols-2 gap-4 pt-6 border-t border-[#DBD6AC]/10">
 							<div>
 								<label className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#DBD6AC]/40 block mb-1">
 									Created On
@@ -86,11 +87,10 @@ const ViewOpportunityModal = ({
 							</div>
 							<div>
 								<label className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#DBD6AC]/40 block mb-1">
-									Reference
+									Slug
 								</label>
-								<div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#DBD6AC]">
-									<Tag size={12} /> ID-
-									{opportunity._id.slice(-5)}
+								<div className="flex items-center gap-2 text-[10px] lowercase italic tracking-widest text-[#DBD6AC]">
+									<Tag size={12} /> {opportunity.slug}
 								</div>
 							</div>
 						</div>
