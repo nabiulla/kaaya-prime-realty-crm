@@ -34,7 +34,7 @@ const ViewOpportunityModal = ({
 	if (!isOpen || !opportunity) return null;
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant">
+		<div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant">
 			<div className="bg-[#2F4F4D] border border-[#DBD6AC]/30 w-full max-w-5xl max-h-[90vh] overflow-hidden relative shadow-2xl flex flex-col md:flex-row">
 				{/* Close Button */}
 				<button

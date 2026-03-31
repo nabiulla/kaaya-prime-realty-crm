@@ -106,6 +106,8 @@ const UpdateOpportunityModal = ({
 		}
 	};
 
+	const getPreview = (file: File) => URL.createObjectURL(file);
+
 	const removeExistingImage = (url: string) => {
 		setValue(
 			"existingImages",
@@ -305,13 +307,23 @@ const UpdateOpportunityModal = ({
 									key={index}
 									className="flex items-center justify-between bg-[#DBD6AC]/5 p-2 border border-[#DBD6AC]/10"
 								>
-									<span className="text-[10px] truncate font-mono opacity-60">
-										{file.name} (New)
-									</span>
+									<div className="flex items-center gap-3 overflow-hidden text-[#DBD6AC]">
+										<div className="w-10 h-10 relative flex-shrink-0 overflow-hidden bg-black/20">
+											<Image
+												src={getPreview(file)}
+												alt={file.name}
+												className="object-cover"
+												fill
+											/>
+										</div>
+										<span className="text-[10px] truncate font-mono">
+											{file.name} (new)
+										</span>
+									</div>
 									<button
 										type="button"
 										onClick={() => removeNewImage(index)}
-										className="text-red-400/50 hover:text-red-400"
+										className="text-[#DBD6AC]/30 hover:text-red-400 transition-colors cursor-pointer"
 									>
 										<Trash2 size={12} />
 									</button>

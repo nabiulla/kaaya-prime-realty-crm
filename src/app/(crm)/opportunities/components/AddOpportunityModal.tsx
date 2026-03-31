@@ -15,6 +15,7 @@ import CustomSelect from "@/components/ui/CustomSelect";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -69,6 +70,8 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 			});
 		}
 	};
+
+	const getPreview = (file: File) => URL.createObjectURL(file);
 
 	const removeImage = (index: number) => {
 		setValue(
@@ -229,10 +232,14 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 									className="flex items-center justify-between bg-[#DBD6AC]/10 p-3 border border-[#DBD6AC]/10"
 								>
 									<div className="flex items-center gap-3 overflow-hidden text-[#DBD6AC]">
-										<ImageIcon
-											size={14}
-											className="flex-shrink-0 opacity-50"
-										/>
+										<div className="w-10 h-10 relative flex-shrink-0 overflow-hidden bg-black/20">
+											<Image
+												src={getPreview(file)}
+												alt={file.name}
+												className="object-cover"
+												fill
+											/>
+										</div>
 										<span className="text-[10px] truncate font-mono">
 											{file.name}
 										</span>
@@ -240,7 +247,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 									<button
 										type="button"
 										onClick={() => removeImage(index)}
-										className="text-[#DBD6AC]/30 hover:text-red-400 transition-colors"
+										className="text-[#DBD6AC]/30 hover:text-red-400 transition-colors cursor-pointer"
 									>
 										<Trash2 size={14} />
 									</button>
