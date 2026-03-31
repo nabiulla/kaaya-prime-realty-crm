@@ -5,9 +5,10 @@ import { ChevronDown, Check } from "lucide-react";
 
 interface CustomSelectProps {
 	label?: string;
-	value: string;
+	value?: string;
 	onChange: (value: string) => void;
 	options: string[];
+	placeholder?: string;
 }
 
 const CustomSelect = ({
@@ -15,6 +16,7 @@ const CustomSelect = ({
 	value,
 	onChange,
 	options,
+	placeholder = "Select option",
 }: CustomSelectProps) => {
 	return (
 		<div className="space-y-2">
@@ -31,7 +33,13 @@ const CustomSelect = ({
 					flex items-center justify-between text-sm font-bold 
 					tracking-widest uppercase group transition-colors cursor-pointer"
 				>
-					<Select.Value />
+					<Select.Value
+						placeholder={
+							<span className="text-[#DBD6AC]/40">
+								{placeholder}
+							</span>
+						}
+					/>
 					<Select.Icon>
 						<ChevronDown
 							size={14}

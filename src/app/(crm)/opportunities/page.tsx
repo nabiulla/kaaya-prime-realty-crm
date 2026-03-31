@@ -17,6 +17,7 @@ import { Opportunity, MOCK_OPPORTUNITIES } from "./data/MOCK_OPPORTUNITIES";
 import ViewOpportunityModal from "./components/ViewOpportunityModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import AddOpportunityModal from "./components/AddOpportunityModal";
+import UpdateOpportunityModal from "./components/UpdateOpportunityModal";
 
 const Opportunities = () => {
 	const [search, setSearch] = useState("");
@@ -25,6 +26,9 @@ const Opportunities = () => {
 	const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+	const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+	const [editingOpportunity, setEditingOpportunity] =
+		useState<Opportunity | null>(null);
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
 
@@ -126,11 +130,12 @@ const Opportunities = () => {
 								{/* Actions */}
 								<div className="mt-auto pt-6 border-t border-[#DBD6AC]/10 flex items-center justify-between">
 									<button
+										title="View Details"
+										className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold hover:text-white transition-colors cursor-pointer"
 										onClick={() => {
 											setViewingOpportunity(opt);
 											setIsViewModalOpen(true);
 										}}
-										className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold hover:text-white transition-colors cursor-pointer"
 									>
 										View Details
 									</button>
@@ -138,6 +143,10 @@ const Opportunities = () => {
 										<button
 											className="hover:text-blue-400 transition-colors cursor-pointer"
 											title="Edit"
+											onClick={() => {
+												setEditingOpportunity(opt);
+												setIsUpdateModalOpen(true);
+											}}
 										>
 											<Pencil size={16} />
 										</button>
@@ -180,6 +189,13 @@ const Opportunities = () => {
 					breakClassName="px-2 cursor-default"
 				/>
 			</div>
+
+			<UpdateOpportunityModal
+				key={editingOpportunity?._id}
+				isOpen={isUpdateModalOpen}
+				onClose={() => setIsUpdateModalOpen(false)}
+				opportunity={editingOpportunity}
+			/>
 
 			<AddOpportunityModal
 				isOpen={isAddModalOpen}

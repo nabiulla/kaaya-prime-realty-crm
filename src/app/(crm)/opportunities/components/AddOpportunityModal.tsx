@@ -27,7 +27,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 		description: "",
 		location: "",
 		images: [] as File[],
-		status: "Active",
+		status: "",
 	});
 
 	if (!isOpen) return null;
@@ -135,6 +135,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 								"Under Review",
 								"Sold Out",
 							]}
+							placeholder="Select Status"
 						/>
 					</div>
 
