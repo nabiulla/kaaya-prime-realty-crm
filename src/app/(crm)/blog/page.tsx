@@ -161,9 +161,12 @@ const Blog = () => {
 									{blog.title}
 								</h3>
 
-								<p className="text-sm font-sans italic opacity-60 leading-relaxed mb-8 line-clamp-2">
-									{blog.content}
-								</p>
+								<div
+									className="text-sm font-sans italic opacity-60 leading-relaxed mb-8 line-clamp-2 space-y-2"
+									dangerouslySetInnerHTML={{
+										__html: blog.content,
+									}}
+								/>
 
 								{/* Footer Actions */}
 								<div className="mt-auto pt-6 border-t border-[#DBD6AC]/10 flex justify-between items-center">

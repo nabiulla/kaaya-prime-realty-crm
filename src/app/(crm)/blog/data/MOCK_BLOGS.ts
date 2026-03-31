@@ -15,8 +15,25 @@ export const MOCK_BLOGS: BlogEntry[] = [
 		_id: "1",
 		title: "The Rise of Sustainable Luxury in Dubai",
 		slug: "sustainable-luxury-dubai",
-		content:
-			"Exploring how architectural marvels are integrating vertical forests and solar-glass facades to redefine high-end living in the desert.",
+		content: `
+    <h2>Introduction</h2>
+    <p>Exploring how architectural marvels are integrating <strong>vertical forests</strong> and <em>solar-glass facades</em> to redefine high-end living in the desert.</p>
+
+    <h3>Eco-Conscious Designs</h3>
+    <p>From <a href="https://example.com/dubai-developments" target="_blank" rel="noopener noreferrer">cutting-edge real estate projects</a> to eco-conscious interior designs, the city is embracing sustainability without compromising luxury.</p>
+
+    <ul>
+      <li><strong>Vertical gardens</strong> on skyscrapers</li>
+      <li>Energy-efficient <em>smart homes</em></li>
+      <li>Solar-paneled terraces and rooftops</li>
+    </ul>
+
+    <h3>Green Luxury Trend</h3>
+    <p>This trend marks a new era of <strong>green luxury</strong> that blends <em>comfort</em> with responsibility.</p>
+
+    <h3>Conclusion</h3>
+    <p>Dubai is setting a global example for how <strong>sustainability</strong> and <em>luxury living</em> can coexist, paving the way for future developments worldwide.</p>
+  `,
 		image: "https://images.unsplash.com/photo-1582650625119-3a31f8fa2699?auto=format&fit=crop&w=800&q=80",
 		metaTitle: "Sustainable Luxury Real Estate | Trends 2026",
 		metaDescription:
@@ -24,6 +41,19 @@ export const MOCK_BLOGS: BlogEntry[] = [
 		status: "Published",
 		createdAt: "2026-03-25T10:00:00Z",
 	},
+	// {
+	// 	_id: "1",
+	// 	title: "The Rise of Sustainable Luxury in Dubai",
+	// 	slug: "sustainable-luxury-dubai",
+	// 	content:
+	// 		"Exploring how architectural marvels are integrating vertical forests and solar-glass facades to redefine high-end living in the desert.",
+	// 	image: "https://images.unsplash.com/photo-1582650625119-3a31f8fa2699?auto=format&fit=crop&w=800&q=80",
+	// 	metaTitle: "Sustainable Luxury Real Estate | Trends 2026",
+	// 	metaDescription:
+	// 		"Discover the intersection of sustainability and high-end living in Dubai's latest developments.",
+	// 	status: "Published",
+	// 	createdAt: "2026-03-25T10:00:00Z",
+	// },
 	{
 		_id: "2",
 		title: "Penthouse Perspectives: The Palm Jumeirah Sky-Homes",

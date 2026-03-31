@@ -65,19 +65,12 @@ const ViewBlogModal = ({ blog, isOpen, onClose }: ViewBlogModalProps) => {
 					{/* 3. Article Content */}
 					<div className="p-10 md:p-16 max-w-3xl mx-auto">
 						<div className="prose prose-invert prose-lg max-w-none">
-							<p className="text-2xl italic text-[#DBD6AC] font-cormorant leading-relaxed first-letter:text-7xl first-letter:font-bold first-letter:mr-4 first-letter:float-left first-letter:leading-none">
-								{blog.content}
-							</p>
-
-							<p className="mt-8 text-[#DBD6AC]/70 font-sans leading-loose text-lg">
-								At Kaaya Prime Realty, we believe that the
-								architectural landscape of Dubai is evolving
-								beyond mere aesthetics. The integration of smart
-								technologies and sustainable materials is no
-								longer a luxury but a standard expected by the
-								discerning international investor. This article
-								explores the nuances of that shift in 2026.
-							</p>
+							<div
+								className="text-[#DBD6AC]/90 leading-relaxed space-y-6"
+								dangerouslySetInnerHTML={{
+									__html: blog.content,
+								}}
+							/>
 						</div>
 
 						{/* 4. SEO Section (Integrated into the flow) */}
