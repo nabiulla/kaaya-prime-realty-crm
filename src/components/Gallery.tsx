@@ -114,10 +114,10 @@ const Gallery = ({ images, title, caption, className }: GalleryProps) => {
 
 			{/* Lightbox Overlay */}
 			{lightboxOpen && (
-				<div className="fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden">
+				<div className="fixed inset-0 z-100 bg-black flex items-center justify-center overflow-hidden">
 					<button
 						onClick={() => setLightboxOpen(false)}
-						className="absolute top-8 right-8 text-white z-[110] p-4 bg-white/10 rounded-full backdrop-blur-lg cursor-pointer"
+						className="absolute top-8 right-8 text-white z-110 p-4 bg-white/10 rounded-full backdrop-blur-lg cursor-pointer"
 					>
 						<X size={32} />
 					</button>
@@ -148,7 +148,7 @@ const Gallery = ({ images, title, caption, className }: GalleryProps) => {
 
 					{/* Lightbox Navigation */}
 					{images.length > 1 && (
-						<div className="absolute bottom-10 left-0 right-0 flex justify-center gap-10 z-[110]">
+						<div className="absolute bottom-10 left-0 right-0 flex justify-center gap-10 z-110">
 							<button
 								onClick={lightboxPrev}
 								className="p-4 bg-black/40 rounded-full text-white cursor-pointer active:scale-90 hover:bg-black/60 transition"

@@ -25,7 +25,7 @@ const DeleteConfirmationModal = ({
 	if (!isOpen) return null;
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-[#1a2e2d]/80 backdrop-blur-md font-cormorant">
+		<div className="fixed inset-0 z-100 flex items-center justify-center p-4 md:p-8 bg-[#1a2e2d]/80 backdrop-blur-md font-cormorant">
 			{/* The Modal Card with Transparent Blur BG */}
 			<div className="bg-[#2F4F4D]/40 border border-[#DBD6AC]/40 w-full max-w-md p-8 md:p-10 shadow-2xl relative overflow-hidden backdrop-blur-xl">
 				{/* Subtle Gradient Glow */}

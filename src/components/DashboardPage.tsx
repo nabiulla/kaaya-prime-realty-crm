@@ -142,7 +142,7 @@ export default function DashboardPage() {
 							</div>
 						</div>
 					</CardHeader>
-					<CardContent className="h-[350px]">
+					<CardContent className="h-87.5">
 						<ResponsiveContainer width="100%" height="100%">
 							<AreaChart data={mainTrafficData}>
 								<defs>

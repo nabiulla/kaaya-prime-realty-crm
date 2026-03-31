@@ -50,7 +50,7 @@ export function CRMMobileSidebar({
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
 						onClick={() => setIsOpen(false)}
-						className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] lg:hidden"
+						className="fixed inset-0 bg-black/60 backdrop-blur-sm z-100 lg:hidden"
 					/>
 
 					{/* Sidebar Panel */}
@@ -63,7 +63,7 @@ export function CRMMobileSidebar({
 							damping: 25,
 							stiffness: 200,
 						}}
-						className="fixed inset-y-0 left-0 w-[280px] bg-[#2F4F4D] border-r border-[#DBD6AC]/10 z-[101] flex flex-col lg:hidden"
+						className="fixed inset-y-0 left-0 w-70 bg-[#2F4F4D] border-r border-[#DBD6AC]/10 z-101 flex flex-col lg:hidden"
 					>
 						{/* Header Section with Close Button */}
 						<div className="h-20 flex items-center justify-between px-6 mb-4 shrink-0 border-b border-[#DBD6AC]/5">

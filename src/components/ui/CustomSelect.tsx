@@ -50,7 +50,7 @@ const CustomSelect = ({
 
 				<Select.Portal>
 					<Select.Content
-						className="overflow-hidden bg-[#2F4F4D] border border-[#DBD6AC]/30 shadow-2xl z-[110]"
+						className="overflow-hidden bg-[#2F4F4D] border border-[#DBD6AC]/30 shadow-2xl z-110"
 						position="popper"
 						sideOffset={5}
 					>
