@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import {
 	X,
 	Image as ImageIcon,
@@ -9,11 +9,24 @@ import {
 	AlignLeft,
 	Trash2,
 	UploadCloud,
-	ChevronDown,
-	Check,
 } from "lucide-react";
-import * as Select from "@radix-ui/react-select";
 import CustomSelect from "@/components/ui/CustomSelect";
+
+import { useForm, Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const schema = z.object({
+	title: z.string().min(1, "Title is required"),
+	description: z.string().min(1, "Description is required"),
+	location: z.string().min(1, "Location is required"),
+	status: z.string().min(1, "Status is required"),
+	images: z
+		.array(z.instanceof(File))
+		.min(1, "At least one image is required"),
+});
+
+type FormData = z.infer<typeof schema>;
 
 interface AddOpportunityModalProps {
 	isOpen: boolean;
@@ -22,37 +35,57 @@ interface AddOpportunityModalProps {
 
 const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const [formData, setFormData] = useState({
-		title: "",
-		description: "",
-		location: "",
-		images: [] as File[],
-		status: "",
+	const {
+		register,
+		handleSubmit,
+		control,
+		setValue,
+		reset,
+		formState: { errors },
+	} = useForm<FormData>({
+		resolver: zodResolver(schema),
+		defaultValues: {
+			title: "",
+			description: "",
+			location: "",
+			status: "",
+			images: [],
+		},
 	});
+
+	const images =
+		useWatch({
+			control,
+			name: "images",
+		}) || [];
 
 	if (!isOpen) return null;
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files) {
 			const newFiles = Array.from(e.target.files);
-			setFormData((prev) => ({
-				...prev,
-				images: [...prev.images, ...newFiles],
-			}));
+			setValue("images", [...images, ...newFiles], {
+				shouldValidate: true,
+			});
 		}
 	};
 
 	const removeImage = (index: number) => {
-		setFormData((prev) => ({
-			...prev,
-			images: prev.images.filter((_, i) => i !== index),
-		}));
+		setValue(
+			"images",
+			images.filter((_, i) => i !== index),
+			{ shouldValidate: true },
+		);
 	};
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
-		console.log("Publishing Opportunity:", formData);
+	const handleClose = () => {
+		reset();
 		onClose();
+	};
+
+	const onSubmit = (data: FormData) => {
+		console.log("Publishing Opportunity:", data);
+		handleClose();
 	};
 
 	return (
@@ -69,7 +102,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 						</p>
 					</div>
 					<button
-						onClick={onClose}
+						onClick={handleClose}
 						className="hover:rotate-90 transition-transform duration-300 p-2 cursor-pointer"
 					>
 						<X size={20} />
@@ -78,7 +111,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 
 				{/* Form Body */}
 				<form
-					onSubmit={handleSubmit}
+					onSubmit={handleSubmit(onSubmit)}
 					className="p-8 overflow-y-auto custom-scrollbar space-y-8"
 				>
 					{/* Title */}
@@ -87,18 +120,16 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 							<Type size={12} /> Project Title
 						</label>
 						<input
-							required
+							{...register("title")}
 							type="text"
 							placeholder="e.g. The Sapphire Grand Residences"
 							className="w-full bg-transparent border-b border-[#DBD6AC]/20 py-2 text-[#DBD6AC] outline-none focus:border-[#DBD6AC] transition-colors uppercase tracking-widest text-sm"
-							value={formData.title}
-							onChange={(e) =>
-								setFormData({
-									...formData,
-									title: e.target.value,
-								})
-							}
 						/>
+						{errors.title && (
+							<p className="text-red-400 text-xs">
+								{errors.title.message}
+							</p>
+						)}
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -108,35 +139,44 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 								<MapPin size={12} /> Location
 							</label>
 							<input
-								required
+								{...register("location")}
 								type="text"
 								placeholder="e.g. Business Bay, Dubai"
 								className="w-full bg-transparent border-b border-[#DBD6AC]/20 py-2 text-[#DBD6AC] outline-none focus:border-[#DBD6AC] transition-colors text-sm italic"
-								value={formData.location}
-								onChange={(e) =>
-									setFormData({
-										...formData,
-										location: e.target.value,
-									})
-								}
 							/>
+							{errors.location && (
+								<p className="text-red-400 text-xs">
+									{errors.location.message}
+								</p>
+							)}
 						</div>
 
 						{/* Radix UI Select - Market Status */}
-						<CustomSelect
-							label="Market Status"
-							value={formData.status}
-							onChange={(value) =>
-								setFormData({ ...formData, status: value })
-							}
-							options={[
-								"Active",
-								"Upcoming",
-								"Under Review",
-								"Sold Out",
-							]}
-							placeholder="Select Status"
-						/>
+						<div className="space-y-2">
+							<Controller
+								control={control}
+								name="status"
+								render={({ field }) => (
+									<CustomSelect
+										label="Market Status"
+										value={field.value}
+										onChange={field.onChange}
+										options={[
+											"Active",
+											"Upcoming",
+											"Under Review",
+											"Sold Out",
+										]}
+										placeholder="Select Status"
+									/>
+								)}
+							/>
+							{errors.status && (
+								<p className="text-red-400 text-xs">
+									{errors.status.message}
+								</p>
+							)}
+						</div>
 					</div>
 
 					{/* Description */}
@@ -145,17 +185,15 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 							<AlignLeft size={12} /> Project Description
 						</label>
 						<textarea
-							required
+							{...register("description")}
 							rows={6}
 							className="w-full bg-[#DBD6AC]/5 border border-[#DBD6AC]/20 p-4 text-[#DBD6AC] outline-none focus:border-[#DBD6AC]/50 transition-colors text-sm font-sans italic resize-y"
-							value={formData.description}
-							onChange={(e) =>
-								setFormData({
-									...formData,
-									description: e.target.value,
-								})
-							}
 						/>
+						{errors.description && (
+							<p className="text-red-400 text-xs">
+								{errors.description.message}
+							</p>
+						)}
 					</div>
 
 					{/* Upload Section */}
@@ -185,7 +223,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 						</div>
 
 						<div className="space-y-2">
-							{formData.images.map((file, index) => (
+							{images.map((file, index) => (
 								<div
 									key={index}
 									className="flex items-center justify-between bg-[#DBD6AC]/10 p-3 border border-[#DBD6AC]/10"
@@ -208,6 +246,11 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 									</button>
 								</div>
 							))}
+							{errors.images && (
+								<p className="text-red-400 text-xs">
+									{errors.images.message as string}
+								</p>
+							)}
 						</div>
 					</div>
 

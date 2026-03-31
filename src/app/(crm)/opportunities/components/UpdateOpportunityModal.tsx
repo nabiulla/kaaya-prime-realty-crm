@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef, useEffect } from "react";
+import { useForm, Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	X,
 	Image as ImageIcon,
@@ -14,6 +17,22 @@ import CustomSelect from "@/components/ui/CustomSelect";
 import { Opportunity } from "../data/MOCK_OPPORTUNITIES";
 import Image from "next/image";
 
+const schema = z
+	.object({
+		title: z.string().min(1, "Title is required"),
+		description: z.string().min(1, "Description is required"),
+		location: z.string().min(1, "Location is required"),
+		status: z.string().min(1, "Status is required"),
+		existingImages: z.array(z.string()),
+		newImages: z.array(z.instanceof(File)),
+	})
+	.refine((data) => data.existingImages.length + data.newImages.length > 0, {
+		message: "At least one image is required",
+		path: ["newImages"],
+	});
+
+type FormData = z.infer<typeof schema>;
+
 interface UpdateOpportunityModalProps {
 	isOpen: boolean;
 	onClose: () => void;
@@ -26,50 +45,98 @@ const UpdateOpportunityModal = ({
 	opportunity,
 }: UpdateOpportunityModalProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const [formData, setFormData] = useState(() => ({
-		title: opportunity?.title ?? "",
-		description: opportunity?.description ?? "",
-		location: opportunity?.location ?? "",
-		status: opportunity?.status ?? "",
-		existingImages: opportunity?.images ?? [],
-		newImages: [] as File[],
-	}));
+	const {
+		register,
+		handleSubmit,
+		control,
+		setValue,
+		reset,
+		formState: { errors },
+	} = useForm<FormData>({
+		resolver: zodResolver(schema),
+		defaultValues: {
+			title: "",
+			description: "",
+			location: "",
+			status: "",
+			existingImages: [],
+			newImages: [],
+		},
 
-	if (!isOpen || !opportunity) return null;
+		values: opportunity
+			? {
+					title: opportunity.title,
+					description: opportunity.description,
+					location: opportunity.location,
+					status: opportunity.status,
+					existingImages: opportunity.images,
+					newImages: [],
+				}
+			: undefined,
+		resetOptions: {
+			keepDirtyValues: false,
+			keepErrors: false,
+		},
+	});
+
+	useEffect(() => {
+		if (opportunity && isOpen) {
+			const timer = setTimeout(() => {
+				reset({
+					title: opportunity.title,
+					description: opportunity.description,
+					location: opportunity.location,
+					status: opportunity.status || "",
+					existingImages: opportunity.images,
+					newImages: [],
+				});
+			}, 0);
+			return () => clearTimeout(timer);
+		}
+	}, [opportunity, isOpen, reset]);
+
+	const existingImages = useWatch({ control, name: "existingImages" }) || [];
+
+	const newImages = useWatch({ control, name: "newImages" }) || [];
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files) {
 			const files = Array.from(e.target.files);
-			setFormData((prev) => ({
-				...prev,
-				newImages: [...prev.newImages, ...files],
-			}));
+			setValue("newImages", [...newImages, ...files]);
 		}
 	};
 
 	const removeExistingImage = (url: string) => {
-		setFormData((prev) => ({
-			...prev,
-			existingImages: prev.existingImages.filter((img) => img !== url),
-		}));
+		setValue(
+			"existingImages",
+			existingImages.filter((img) => img !== url),
+		);
 	};
 
 	const removeNewImage = (index: number) => {
-		setFormData((prev) => ({
-			...prev,
-			newImages: prev.newImages.filter((_, i) => i !== index),
-		}));
+		setValue(
+			"newImages",
+			newImages.filter((_, i) => i !== index),
+		);
 	};
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
-		const updatedData = {
-			id: opportunity._id,
-			...formData,
-		};
-		console.log("Updating Project:", updatedData);
+	const handleClose = () => {
+		reset();
 		onClose();
 	};
+
+	const onSubmit = (data: FormData) => {
+		const updatedData = {
+			id: opportunity?._id,
+			...data,
+		};
+
+		console.log("Updating Project:", updatedData);
+
+		handleClose();
+	};
+
+	if (!isOpen || !opportunity) return null;
 
 	return (
 		<div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant text-[#DBD6AC]">
@@ -85,7 +152,7 @@ const UpdateOpportunityModal = ({
 						</p>
 					</div>
 					<button
-						onClick={onClose}
+						onClick={handleClose}
 						className="hover:rotate-90 transition-transform duration-300 p-2 cursor-pointer"
 					>
 						<X size={20} />
@@ -94,7 +161,7 @@ const UpdateOpportunityModal = ({
 
 				{/* Form Body */}
 				<form
-					onSubmit={handleSubmit}
+					onSubmit={handleSubmit(onSubmit)}
 					className="p-8 overflow-y-auto custom-scrollbar space-y-8"
 				>
 					{/* Title */}
@@ -103,17 +170,15 @@ const UpdateOpportunityModal = ({
 							<Type size={12} /> Project Title
 						</label>
 						<input
-							required
+							{...register("title")}
 							type="text"
 							className="w-full bg-transparent border-b border-[#DBD6AC]/20 py-2 text-[#DBD6AC] outline-none focus:border-[#DBD6AC] transition-colors uppercase tracking-widest text-sm"
-							value={formData.title}
-							onChange={(e) =>
-								setFormData({
-									...formData,
-									title: e.target.value,
-								})
-							}
 						/>
+						{errors.title && (
+							<p className="text-red-400 text-xs">
+								{errors.title.message}
+							</p>
+						)}
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -122,33 +187,42 @@ const UpdateOpportunityModal = ({
 								<MapPin size={12} /> Location
 							</label>
 							<input
-								required
+								{...register("location")}
 								type="text"
 								className="w-full bg-transparent border-b border-[#DBD6AC]/20 py-2 text-[#DBD6AC] outline-none focus:border-[#DBD6AC] transition-colors text-sm italic"
-								value={formData.location}
-								onChange={(e) =>
-									setFormData({
-										...formData,
-										location: e.target.value,
-									})
-								}
 							/>
+							{errors.location && (
+								<p className="text-red-400 text-xs">
+									{errors.location.message}
+								</p>
+							)}
 						</div>
 
-						<CustomSelect
-							label="Market Status"
-							value={formData.status}
-							onChange={(value) =>
-								setFormData({ ...formData, status: value })
-							}
-							options={[
-								"Active",
-								"Upcoming",
-								"Under Review",
-								"Sold Out",
-							]}
-							placeholder="Select Status"
-						/>
+						<div className="space-y-2">
+							<Controller
+								control={control}
+								name="status"
+								render={({ field }) => (
+									<CustomSelect
+										label="Market Status"
+										value={field.value || ""}
+										onChange={field.onChange}
+										options={[
+											"Active",
+											"Upcoming",
+											"Under Review",
+											"Sold Out",
+										]}
+										placeholder="Select Status"
+									/>
+								)}
+							/>
+							{errors.status && (
+								<p className="text-red-400 text-xs">
+									{errors.status.message}
+								</p>
+							)}
+						</div>
 					</div>
 
 					{/* Description */}
@@ -157,17 +231,15 @@ const UpdateOpportunityModal = ({
 							<AlignLeft size={12} /> Project Description
 						</label>
 						<textarea
-							required
+							{...register("description")}
 							rows={4}
 							className="w-full bg-[#DBD6AC]/5 border border-[#DBD6AC]/20 p-4 text-[#DBD6AC] outline-none focus:border-[#DBD6AC]/50 transition-colors text-sm font-sans italic resize-y"
-							value={formData.description}
-							onChange={(e) =>
-								setFormData({
-									...formData,
-									description: e.target.value,
-								})
-							}
 						/>
+						{errors.description && (
+							<p className="text-red-400 text-xs">
+								{errors.description.message}
+							</p>
+						)}
 					</div>
 
 					{/* Image Management */}
@@ -177,9 +249,9 @@ const UpdateOpportunityModal = ({
 						</label>
 
 						{/* Existing Images Grid */}
-						{formData.existingImages.length > 0 && (
+						{existingImages.length > 0 && (
 							<div className="grid grid-cols-4 gap-2 mb-4">
-								{formData.existingImages.map((url, idx) => (
+								{existingImages.map((url, idx) => (
 									<div
 										key={idx}
 										className="relative aspect-square border border-[#DBD6AC]/20 group"
@@ -228,7 +300,7 @@ const UpdateOpportunityModal = ({
 
 						{/* New Files List */}
 						<div className="space-y-1">
-							{formData.newImages.map((file, index) => (
+							{newImages.map((file, index) => (
 								<div
 									key={index}
 									className="flex items-center justify-between bg-[#DBD6AC]/5 p-2 border border-[#DBD6AC]/10"
@@ -246,6 +318,12 @@ const UpdateOpportunityModal = ({
 								</div>
 							))}
 						</div>
+
+						{errors.newImages && (
+							<p className="text-red-400 text-xs">
+								{errors.newImages.message}
+							</p>
+						)}
 					</div>
 
 					<div className="pt-4">
