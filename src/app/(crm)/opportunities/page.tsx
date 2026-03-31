@@ -16,6 +16,7 @@ import Image from "next/image";
 import { Opportunity, MOCK_OPPORTUNITIES } from "./data/MOCK_OPPORTUNITIES";
 import ViewOpportunityModal from "./components/ViewOpportunityModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
+import AddOpportunityModal from "./components/AddOpportunityModal";
 
 const Opportunities = () => {
 	const [search, setSearch] = useState("");
@@ -23,6 +24,7 @@ const Opportunities = () => {
 		useState<Opportunity | null>(null);
 	const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
 
@@ -69,7 +71,10 @@ const Opportunities = () => {
 					/>
 				</div>
 
-				<button className="h-full px-6 flex items-center gap-2 hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-300 group cursor-pointer">
+				<button
+					onClick={() => setIsAddModalOpen(true)}
+					className="h-full px-6 flex items-center gap-2 hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-300 group cursor-pointer"
+				>
 					<Plus
 						size={18}
 						className="group-hover:rotate-90 transition-transform duration-300"
@@ -175,6 +180,11 @@ const Opportunities = () => {
 					breakClassName="px-2 cursor-default"
 				/>
 			</div>
+
+			<AddOpportunityModal
+				isOpen={isAddModalOpen}
+				onClose={() => setIsAddModalOpen(false)}
+			/>
 
 			<ViewOpportunityModal
 				opportunity={viewingOpportunity}

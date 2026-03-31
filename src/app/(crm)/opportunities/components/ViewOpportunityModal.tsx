@@ -1,18 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import {
 	X,
 	MapPin,
 	Calendar,
 	Info,
 	Tag,
-	ChevronRight,
-	ChevronLeft,
-	Maximize2,
 } from "lucide-react";
-import Image from "next/image";
-import useEmblaCarousel from "embla-carousel-react";
 import Gallery from "@/components/Gallery";
 
 interface Opportunity {
