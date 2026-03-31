@@ -114,7 +114,7 @@ const Areas = () => {
 
 			{/* --- GRID --- */}
 			<div className="p-4 flex-1">
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 					{currentItems.map((area) => (
 						<div
 							key={area._id}
@@ -164,7 +164,7 @@ const Areas = () => {
 										<Pencil
 											size={16}
 											onClick={() => handleEdit(area)}
-											className="cursor-pointer hover:text-white transition-colors"
+											className="hover:text-blue-400 transition-colors cursor-pointer"
 										/>
 										<Trash2
 											size={16}

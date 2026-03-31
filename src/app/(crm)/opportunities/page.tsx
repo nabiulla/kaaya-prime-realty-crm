@@ -10,6 +10,7 @@ import {
 	Clock,
 	ChevronLeft,
 	ChevronRight,
+	Eye,
 } from "lucide-react";
 import ReactPaginate from "react-paginate";
 import Image from "next/image";
@@ -137,6 +138,7 @@ const Opportunities = () => {
 											setIsViewModalOpen(true);
 										}}
 									>
+										<Eye size={16} />{" "}
 										View Details
 									</button>
 									<div className="flex gap-4">

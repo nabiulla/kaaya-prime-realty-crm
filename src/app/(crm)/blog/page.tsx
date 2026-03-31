@@ -118,7 +118,7 @@ const Blog = () => {
 
 			{/* --- ARTICLE GRID --- */}
 			<div className="p-4 flex-1">
-				<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-12">
+				<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
 					{currentItems.map((blog) => (
 						<div
 							key={blog._id}
@@ -180,7 +180,7 @@ const Blog = () => {
 									<div className="flex gap-5">
 										<Pencil
 											size={16}
-											className="cursor-pointer hover:text-white transition-colors"
+											className="hover:text-blue-400 transition-colors cursor-pointer"
 											onClick={() => {
 												setEditingBlog(blog);
 												setIsUpdateOpen(true);
