@@ -147,7 +147,7 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 										: "bg-[#DBD6AC]/40"
 							}`}
 						/>
-						<h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#DBD6AC]">
+						<h2 className="text-[10px] font-bold uppercase tracking-[0.2em] md:tracking-[0.3em] text-[#DBD6AC]">
 							New Landing Page
 						</h2>
 					</div>
