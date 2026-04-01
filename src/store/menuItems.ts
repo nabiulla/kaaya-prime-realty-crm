@@ -6,7 +6,6 @@ import {
 	MapPin,
 	Target,
 	Settings,
-	ShieldCheck,
 	Mail,
 } from "lucide-react";
 
@@ -19,5 +18,4 @@ export const CRM_MENU_ITEMS = [
 	{ name: "Reports", icon: BarChart3, href: "/reports" },
 	{ name: "Landing Pages", icon: Target, href: "/landing-pages" },
 	{ name: "Settings", icon: Settings, href: "/settings" },
-	{ name: "Users / Roles", icon: ShieldCheck, href: "/users" },
 ];
