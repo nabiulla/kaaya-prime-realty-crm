@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
+import ForgotPasswordModal from "./components/ForgotPasswordModal";
 
 export default function LoginPage() {
 	const router = useRouter();
@@ -16,6 +17,7 @@ export default function LoginPage() {
 
 	const [isLoading, setIsLoading] = useState(false);
 	const [showPassword, setShowPassword] = useState(false);
+	const [showForgot, setShowForgot] = useState(false);
 	const [formData, setFormData] = useState({ email: "", password: "" });
 
 	const handleLogin = async (e: React.FormEvent) => {
@@ -121,12 +123,13 @@ export default function LoginPage() {
 								<label className="text-[10px] uppercase tracking-[0.2em] text-[#DBD6AC]/60">
 									Password
 								</label>
-								{/* <button
+								<button
 									type="button"
-									className="text-[10px] uppercase tracking-[0.1em] text-[#DBD6AC]/40 hover:text-[#DBD6AC] transition-colors"
+									onClick={() => setShowForgot(true)}
+									className="text-[10px] uppercase tracking-widest text-[#DBD6AC]/40 hover:text-[#DBD6AC] transition-colors cursor-pointer"
 								>
 									Forgot?
-								</button> */}
+								</button>
 							</div>
 							<div className="relative group/input">
 								<Lock
@@ -184,6 +187,11 @@ export default function LoginPage() {
 					<br />© 2026 KAAYA PRIME REALTY LLC.
 				</p>
 			</motion.div>
+
+			<ForgotPasswordModal
+				isOpen={showForgot}
+				onClose={() => setShowForgot(false)}
+			/>
 		</main>
 	);
 }

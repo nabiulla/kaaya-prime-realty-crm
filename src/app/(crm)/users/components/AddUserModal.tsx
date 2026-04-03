@@ -1,6 +1,6 @@
 "use client";
 
-import { X, User, Mail, Lock, UserPlus } from "lucide-react";
+import { X, User, Mail, Lock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";

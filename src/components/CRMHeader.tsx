@@ -64,7 +64,7 @@ export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
 	};
 
 	return (
-		<header className="h-20 border-b border-[#DBD6AC]/10 bg-[#2F4F4D]/80 backdrop-blur-xl flex items-center justify-between px-6 md:px-8 sticky top-0 z-50">
+		<header className="h-20 border-b border-[#DBD6AC]/10 bg-[#2F4F4D]/80 backdrop-blur-xl flex items-center justify-between px-6 md:px-8 sticky top-0 z-60">
 			<div className="flex items-center gap-1">
 				{/* Mobile Menu Trigger */}
 				<button
