@@ -13,34 +13,6 @@
 	transition: background 0.2s ease;
 }
 
-@layer base {
-	/* Custom scrollbar for Webkit browsers (Chrome, Safari, Edge) */
-	::-webkit-scrollbar {
-		width: 10px;
-		height: 10px;
-	}
-
-	::-webkit-scrollbar-track {
-		background: #111827; /* navy-800 */
-	}
-
-	::-webkit-scrollbar-thumb {
-		background: #c5a059; /* gold-500 */
-		border-radius: 9999px;
-		border: 2px solid #111827; /* matches track for padding effect */
-	}
-
-	::-webkit-scrollbar-thumb:hover {
-		background: #d4af37; /* gold-400 on hover */
-	}
-
-	/* Firefox scrollbar support */
-	* {
-		scrollbar-width: thin;
-		scrollbar-color: #c5a059 #111827; /* thumb color / track color */
-	}
-}
-
 /* Add this to your carousel container */
 .touch-pan-y {
 	touch-action: pan-y;
@@ -90,4 +62,29 @@
 
 .tippy-arrow {
 	color: rgba(219, 214, 172, 0.2) !important;
+}
+
+@layer base {
+	::-webkit-scrollbar {
+		width: 8px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: rgba(212, 175, 55, 0.6);
+		border-radius: 999px;
+		backdrop-filter: blur(10px);
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: rgba(212, 175, 55, 0.9);
+	}
+
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: #c5a059 transparent;
+	}
 }

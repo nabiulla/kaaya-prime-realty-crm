@@ -44,7 +44,7 @@ export default function NotFound() {
 
 					<button
 						onClick={() => window.history.back()}
-						className="flex items-center gap-2 px-8 py-4 border border-[#DBD6AC]/20 rounded-full hover:bg-[#DBD6AC]/5 transition-colors"
+						className="flex items-center gap-2 px-8 py-4 border border-[#DBD6AC]/20 rounded-full hover:bg-[#DBD6AC]/5 transition-colors cursor-pointer"
 					>
 						<ArrowLeft size={18} />
 						Go Back

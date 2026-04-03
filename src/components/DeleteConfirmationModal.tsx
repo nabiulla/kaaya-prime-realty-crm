@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { X, AlertTriangle, ChevronRight } from "lucide-react";
 
 interface DeleteModalProps {
