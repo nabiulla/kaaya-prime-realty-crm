@@ -2,7 +2,8 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Inter, Cormorant_Garamond } from "next/font/google";
 import { Toaster } from "sonner";
-import CRMLayoutClient from "./CRMLayoutClient";
+import TanstackProvider from "@/providers/TanstackProvider";
+import AuthProvider from "@/providers/AuthProvider";
 
 const inter = Inter({
 	subsets: ["latin"],
@@ -40,10 +41,13 @@ export default function CRMRootLayout({
 			<body
 				className={`bg-[#2F4F4D] text-[#DBD6AC] antialiased selection:bg-[#DBD6AC] selection:text-[#2F4F4D]`}
 			>
-				{/* Client-side loader */}
-				<CRMLayoutClient>
-					<main className="min-h-screen font-sans">{children}</main>
-				</CRMLayoutClient>
+				<TanstackProvider>
+					<AuthProvider>
+						<main className="min-h-screen font-sans">
+							{children}
+						</main>
+					</AuthProvider>
+				</TanstackProvider>
 
 				{/* Sonner Toaster with Custom Theme */}
 				<Toaster

@@ -18,6 +18,7 @@ interface CRMHeaderProps {
 }
 
 export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -49,12 +50,12 @@ export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
 	}, []);
 
 	const handleLogout = () => {
-		const logoutAction = new Promise(async (resolve) => {
-			await new Promise((res) => setTimeout(res, 800));
-			logout();
-			resolve(true);
+		const logoutAction = (async () => {
+			setIsLoggingOut(true);
+			await logout();
 			router.replace("/login");
-		});
+			setIsLoggingOut(false);
+		})();
 
 		toast.promise(logoutAction, {
 			loading: "Terminating secure session...",
@@ -114,7 +115,7 @@ export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
 					>
 						<div className="text-right hidden sm:block">
 							<p className="text-xs font-semibold text-[#DBD6AC] tracking-wide leading-tight">
-								{user?.name}
+								{user?.username}
 							</p>
 							<p className="text-[10px] text-[#DBD6AC]/40 uppercase tracking-[0.15em] mt-0.5 font-medium">
 								{user?.role}
@@ -123,7 +124,7 @@ export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
 
 						<div className="relative">
 							<div className="w-10 h-10 rounded-full border border-[#DBD6AC]/20 flex items-center justify-center bg-[#DBD6AC] text-[#2F4F4D] font-bold text-xs shadow-inner">
-								{getInitials(user?.name)}
+								{getInitials(user?.username)}
 							</div>
 							<div className="absolute -bottom-1 -right-1 bg-[#2F4F4D] rounded-full border border-[#DBD6AC]/10 p-0.5 shadow-lg">
 								<ChevronDown
@@ -145,11 +146,11 @@ export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
 						<div className="bg-[#2F4F4D] border border-[#DBD6AC]/10 rounded-xl shadow-2xl overflow-hidden backdrop-blur-2xl">
 							<div className="px-4 py-4 border-b border-[#DBD6AC]/5 bg-[#DBD6AC]/5 flex items-center gap-3">
 								<div className="w-10 h-10 rounded-full bg-[#DBD6AC] text-[#2F4F4D] flex items-center justify-center font-bold text-xs">
-									{getInitials(user?.name)}
+									{getInitials(user?.username)}
 								</div>
 								<div className="flex-1 min-w-0">
 									<p className="text-xs font-bold text-[#DBD6AC] truncate">
-										{user?.name}
+										{user?.username}
 									</p>
 									<p className="text-[10px] text-[#DBD6AC]/50 truncate">
 										{user?.email}
@@ -159,7 +160,8 @@ export function CRMHeader({ onMenuClick }: CRMHeaderProps) {
 							<div className="p-1.5">
 								<button
 									onClick={handleLogout}
-									className="w-full flex items-center gap-3 px-3 py-2.5 text-[11px] uppercase tracking-widest text-red-400/90 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all font-semibold cursor-pointer"
+									disabled={isLoggingOut}
+									className="w-full flex items-center gap-3 px-3 py-2.5 text-[11px] uppercase tracking-widest text-red-400/90 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all font-semibold cursor-pointer disabled:cursor-default"
 								>
 									<LogOut size={14} strokeWidth={2.5} />
 									Sign Out

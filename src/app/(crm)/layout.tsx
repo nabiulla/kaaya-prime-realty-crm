@@ -19,7 +19,6 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
 
 	const user = useAuthStore((s) => s.user);
-	const hasHydrated = useAuthStore((s) => s.hasHydrated);
 
 	const allowedRoutes = user ? ROLE_PERMISSIONS[user.role] : [];
 	const isAuthorized = user
@@ -27,13 +26,13 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
 		: false;
 
 	useEffect(() => {
-		if (hasHydrated && !user) {
+		if (!user) {
 			router.replace("/login");
 		}
-	}, [user, hasHydrated, router]);
+	}, [user, router]);
 
-	if (!hasHydrated || !user) return <CRMLoader />;
-	
+	if (!user) return <CRMLoader />;
+
 	return (
 		<div className="flex w-full max-w-full bg-[#2F4F4D] text-[#DBD6AC] overflow-hidden">
 			<div className="hidden lg:flex">

@@ -5,6 +5,8 @@ import { X, Mail, Lock, ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { forgotPassword, resetPassword } from "@/api/auth.api";
+import { toast } from "sonner";
 
 const forgotSchema = z
 	.object({
@@ -42,6 +44,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
 	const [isResetting, setIsResetting] = useState(false);
 	const [timer, setTimer] = useState(30);
 	const [canResend, setCanResend] = useState(false);
+	const [devOtp, setDevOtp] = useState<string | null>(null);
 
 	const {
 		register,
@@ -50,11 +53,14 @@ const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
 		trigger,
 		setValue,
 		reset,
+		watch,
 	} = useForm<ForgotForm>({
 		resolver: zodResolver(forgotSchema),
 		mode: "onChange",
 		reValidateMode: "onChange",
 	});
+
+	const email = watch("email");
 
 	useEffect(() => {
 		if (step !== "otp") return;
@@ -102,13 +108,28 @@ const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
 		if (!valid) return;
 
 		setIsSending(true);
-		await new Promise((res) => setTimeout(res, 1200));
-		setIsSending(false);
 
-		setStep("otp");
-		setTimer(30);
-		setCanResend(false);
-		setOtpDigits(["", "", "", "", "", ""]);
+		try {
+			const res = await forgotPassword({ email });
+
+			toast.success(res.message || "OTP sent successfully");
+
+			if (res?.data?.otp) {
+				setDevOtp(res.data.otp);
+
+				const digits = res.data.otp.split("");
+				setOtpDigits(digits);
+				setValue("otp", res.data.otp);
+			}
+
+			setStep("otp");
+			setTimer(30);
+			setCanResend(false);
+		} catch {
+			toast.error("Failed to send OTP");
+		} finally {
+			setIsSending(false);
+		}
 	};
 
 	const handleVerifyOtp = async () => {
@@ -119,23 +140,33 @@ const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
 		const valid = await trigger("otp");
 		if (!valid) return;
 
-		setIsVerifying(true);
-		await new Promise((res) => setTimeout(res, 1200));
-		setIsVerifying(false);
-
 		setStep("password");
 	};
 
-	const handleResetPassword = handleSubmit(async () => {
+	const handleResetPassword = handleSubmit(async (values) => {
 		setIsResetting(true);
-		await new Promise((res) => setTimeout(res, 1200));
-		setIsResetting(false);
 
-		handleClose();
+		try {
+			await resetPassword({
+				email: values.email,
+				otp: values.otp,
+				password: values.password,
+			});
+
+			toast.success("Password reset successfully");
+
+			handleClose();
+		} catch (error) {
+			toast.error("Invalid OTP or reset failed");
+			console.log(error);
+		} finally {
+			setIsResetting(false);
+		}
 	});
 
 	const handleClose = () => {
 		reset();
+		setDevOtp(null);
 		setStep("email");
 		setOtpDigits(["", "", "", "", "", ""]);
 		setTimer(30);
