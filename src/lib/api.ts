@@ -31,7 +31,10 @@ api.interceptors.response.use(
 
 				if (!isLoginPage) {
 					emitSessionExpired();
-					window.location.replace("/login");
+
+					setTimeout(() => {
+						window.location.replace("/login");
+					}, 2000);
 				}
 			}
 		}
