@@ -6,6 +6,7 @@ import {
 	getProfile,
 } from "@/api/auth.api";
 import { jwtDecode } from "jwt-decode";
+import { emitSessionExpired } from "@/lib/sessionEvents";
 
 interface JwtPayload {
 	exp: number;
@@ -47,6 +48,7 @@ function scheduleLogout(exp: number, logoutFn: () => void) {
 	if (logoutTimeout) clearTimeout(logoutTimeout);
 	logoutTimeout = setTimeout(() => {
 		logoutTimeout = null;
+		emitSessionExpired();
 		logoutFn();
 	}, expiresInMs);
 }

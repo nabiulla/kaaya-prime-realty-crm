@@ -1,4 +1,5 @@
 import axios from "axios";
+import { emitSessionExpired } from "./sessionEvents";
 
 export const api = axios.create({
 	baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -29,6 +30,7 @@ api.interceptors.response.use(
 				const isLoginPage = window.location.pathname === "/login";
 
 				if (!isLoginPage) {
+					emitSessionExpired();
 					window.location.replace("/login");
 				}
 			}

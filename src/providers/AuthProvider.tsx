@@ -2,6 +2,7 @@
 
 import { useAuthStore } from "@/store/authStore";
 import { RootLoader } from "@/components/RootLoader";
+import { SessionGuard } from "@/components/SessionGuard";
 
 export default function AuthProvider({
 	children,
@@ -12,5 +13,10 @@ export default function AuthProvider({
 
 	if (!hasHydrated) return <RootLoader />;
 
-	return <>{children}</>;
+	return (
+		<>
+			<SessionGuard />
+			{children}
+		</>
+	);
 }
