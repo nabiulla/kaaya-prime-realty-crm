@@ -16,7 +16,7 @@ import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
-import { useAreas, useCreateOpportunity } from "@/queries/opportunities.query";
+import { useCreateOpportunity, useOpportunityAreas } from "@/queries/opportunities.query";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -55,7 +55,7 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 		},
 	});
 
-	const { data: areas, isLoading: isAreasLoading } = useAreas();
+	const { data: areas, isLoading: isAreasLoading } = useOpportunityAreas();
 	const createMutation = useCreateOpportunity();
 
 	const images =

@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+	Area,
 	createOpportunity,
 	deleteOpportunity,
 	getAreas,
@@ -26,9 +27,9 @@ export const useOpportunities = (page: number, limit: number) =>
 /* GET AREAS                                                          */
 /* -------------------------------------------------------------------------- */
 
-export const useAreas = () => {
-	return useQuery({
-		queryKey: ["areas"],
+export const useOpportunityAreas = () => {
+	return useQuery<Area[]>({
+		queryKey: ["opportunity-areas"],
 		queryFn: getAreas,
 	});
 };

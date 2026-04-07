@@ -60,7 +60,12 @@ export interface Area {
 
 export const getAreas = async (): Promise<Area[]> => {
 	const { data } = await api.get("/areas/get-all");
-	return data.data;
+
+	const sortedAreas: Area[] = data.data.sort((a: Area, b: Area) =>
+		a.name.localeCompare(b.name),
+	);
+
+	return sortedAreas;
 };
 
 /* -------------------------------------------------------------------------- */

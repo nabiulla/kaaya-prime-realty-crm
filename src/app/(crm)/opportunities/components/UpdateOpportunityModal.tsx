@@ -16,7 +16,7 @@ import {
 import CustomSelect from "@/components/ui/CustomSelect";
 import { Opportunity } from "../data/MOCK_OPPORTUNITIES";
 import Image from "next/image";
-import { useAreas, useUpdateOpportunity } from "@/queries/opportunities.query";
+import { useOpportunityAreas, useUpdateOpportunity } from "@/queries/opportunities.query";
 
 const schema = z
 	.object({
@@ -87,7 +87,7 @@ const UpdateOpportunityModal = ({
 		},
 	});
 
-	const { data: areas, isLoading: isAreasLoading } = useAreas();
+	const { data: areas, isLoading: isAreasLoading } = useOpportunityAreas();
 	const updateMutation = useUpdateOpportunity();
 	const [deletedImages, setDeletedImages] = useState<string[]>([]);
 
