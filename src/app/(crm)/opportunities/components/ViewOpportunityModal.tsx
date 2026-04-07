@@ -1,24 +1,9 @@
 "use client";
 
-import {
-	X,
-	MapPin,
-	Calendar,
-	Info,
-	Tag,
-} from "lucide-react";
+import { X, MapPin, Calendar, Info, Tag } from "lucide-react";
 import Gallery from "@/components/Gallery";
-
-interface Opportunity {
-	_id: string;
-	title: string;
-	slug: string;
-	description: string;
-	location: string;
-	images: string[];
-	status: string;
-	createdAt: string;
-}
+import { format, parseISO } from "date-fns";
+import { Opportunity } from "@/api/opportunities.api";
 
 interface ViewModalProps {
 	opportunity: Opportunity | null;
@@ -34,8 +19,15 @@ const ViewOpportunityModal = ({
 	if (!isOpen || !opportunity) return null;
 
 	return (
-		<div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant">
-			<div className="bg-[#2F4F4D] border border-[#DBD6AC]/30 w-full max-w-5xl max-h-[90vh] overflow-hidden relative shadow-2xl flex flex-col md:flex-row">
+		<div
+			onClick={onClose}
+			className="fixed inset-0 z-60 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/90 backdrop-blur-md font-cormorant"
+		>
+			<div
+				onClick={(e) => e.stopPropagation()}
+				// Added h-full and md:h-auto with a hard max-height to ensure the flex children respect bounds
+				className="bg-[#2F4F4D] border border-[#DBD6AC]/30 w-full max-w-5xl h-fit max-h-[90vh] overflow-hidden relative shadow-2xl flex flex-col md:flex-row"
+			>
 				{/* Close Button */}
 				<button
 					onClick={onClose}
@@ -45,7 +37,8 @@ const ViewOpportunityModal = ({
 				</button>
 
 				{/* LEFT SIDE: Carousel Gallery */}
-				<div className="w-full md:w-3/5 h-80 md:h-[70vh] relative bg-black/20 group">
+				{/* flex-shrink-0 prevents the image side from squishing */}
+				<div className="w-full md:w-3/5 h-80 md:h-auto md:min-h-125 relative bg-black/20 group shrink-0">
 					<Gallery
 						images={opportunity.images}
 						title={opportunity.title}
@@ -55,8 +48,9 @@ const ViewOpportunityModal = ({
 				</div>
 
 				{/* RIGHT SIDE: Details */}
-				<div className="w-full md:w-2/5 p-8 md:p-10 flex flex-col overflow-y-auto bg-[#2F4F4D] custom-scrollbar">
-					<div className="space-y-8 my-auto">
+				{/* min-h-0 is a flexbox trick to allow the container to be smaller than its content, enabling scroll */}
+				<div className="w-full md:w-2/5 p-8 md:p-10 flex flex-col overflow-y-auto bg-[#2F4F4D] custom-scrollbar min-h-0">
+					<div className="space-y-8">
 						<div>
 							<label className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#DBD6AC]/40 flex items-center gap-2 mb-2">
 								<MapPin size={12} /> Project Location
@@ -81,8 +75,13 @@ const ViewOpportunityModal = ({
 									Created On
 								</label>
 								<div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#DBD6AC]">
-									<Calendar size={12} />{" "}
-									{opportunity.createdAt}
+									<Calendar size={12} />
+									{opportunity.createdAt
+										? format(
+												parseISO(opportunity.createdAt),
+												"dd MMM yyyy",
+											)
+										: ""}
 								</div>
 							</div>
 							<div>
@@ -96,7 +95,7 @@ const ViewOpportunityModal = ({
 						</div>
 
 						{/* Pagination/Close */}
-						<div className="pt-6">
+						<div className="pt-6 pb-2">
 							<button
 								onClick={onClose}
 								className="w-full border border-[#DBD6AC]/30 py-4 text-[10px] uppercase font-bold tracking-[0.4em] hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-500 flex items-center justify-center gap-2 group cursor-pointer"

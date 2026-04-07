@@ -16,6 +16,7 @@ import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import { useAreas, useCreateOpportunity } from "@/queries/opportunities.query";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -54,6 +55,9 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 		},
 	});
 
+	const { data: areas, isLoading: isAreasLoading } = useAreas();
+	const createMutation = useCreateOpportunity();
+
 	const images =
 		useWatch({
 			control,
@@ -87,8 +91,24 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 	};
 
 	const onSubmit = (data: FormData) => {
-		console.log("Publishing Opportunity:", data);
-		handleClose();
+		createMutation.mutate(
+			{
+				title: data.title,
+				description: data.description,
+				location: data.location,
+				status: data.status.toUpperCase().replace(" ", "_") as
+					| "ACTIVE"
+					| "UPCOMING"
+					| "SOLD OUT"
+					| "UNDER REVIEW",
+				images: data.images,
+			},
+			{
+				onSuccess: () => {
+					handleClose();
+				},
+			},
+		);
 	};
 
 	return (
@@ -141,11 +161,24 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 							<label className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#DBD6AC]/40 flex items-center gap-2">
 								<MapPin size={12} /> Location
 							</label>
-							<input
-								{...register("location")}
-								type="text"
-								placeholder="e.g. Business Bay, Dubai"
-								className="w-full bg-transparent border-b border-[#DBD6AC]/20 py-2 text-[#DBD6AC] outline-none focus:border-[#DBD6AC] transition-colors text-sm italic"
+							<Controller
+								control={control}
+								name="location"
+								render={({ field }) => (
+									<CustomSelect
+										placeholder={
+											isAreasLoading
+												? "Loading..."
+												: "Select Location"
+										}
+										value={field.value}
+										onChange={field.onChange}
+										options={
+											areas?.map((area) => area.name) ||
+											[]
+										}
+									/>
+								)}
 							/>
 							{errors.location && (
 								<p className="text-red-400 text-xs">
@@ -264,9 +297,12 @@ const AddOpportunityModal = ({ isOpen, onClose }: AddOpportunityModalProps) => {
 					<div className="pt-6">
 						<button
 							type="submit"
-							className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-4 text-[11px] uppercase font-bold tracking-[0.5em] hover:bg-white transition-all duration-500 shadow-2xl cursor-pointer"
+							disabled={createMutation.isPending}
+							className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-4 text-[11px] uppercase font-bold tracking-[0.5em] hover:bg-white transition-all duration-500 shadow-2xl cursor-pointer disabled:opacity-50"
 						>
-							Publish Opportunity
+							{createMutation.isPending
+								? "Publishing..."
+								: "Publish Opportunity"}
 						</button>
 					</div>
 				</form>

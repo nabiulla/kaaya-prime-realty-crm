@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +16,7 @@ import {
 import CustomSelect from "@/components/ui/CustomSelect";
 import { Opportunity } from "../data/MOCK_OPPORTUNITIES";
 import Image from "next/image";
+import { useAreas, useUpdateOpportunity } from "@/queries/opportunities.query";
 
 const schema = z
 	.object({
@@ -38,6 +39,13 @@ interface UpdateOpportunityModalProps {
 	onClose: () => void;
 	opportunity: Opportunity | null;
 }
+
+const statusOptions = [
+	{ label: "Active", value: "ACTIVE" },
+	{ label: "Upcoming", value: "UPCOMING" },
+	{ label: "Under Review", value: "UNDER REVIEW" },
+	{ label: "Sold Out", value: "SOLD OUT" },
+];
 
 const UpdateOpportunityModal = ({
 	isOpen,
@@ -79,6 +87,10 @@ const UpdateOpportunityModal = ({
 		},
 	});
 
+	const { data: areas, isLoading: isAreasLoading } = useAreas();
+	const updateMutation = useUpdateOpportunity();
+	const [deletedImages, setDeletedImages] = useState<string[]>([]);
+
 	useEffect(() => {
 		if (opportunity && isOpen) {
 			const timer = setTimeout(() => {
@@ -86,7 +98,7 @@ const UpdateOpportunityModal = ({
 					title: opportunity.title,
 					description: opportunity.description,
 					location: opportunity.location,
-					status: opportunity.status || "",
+					status: opportunity.status,
 					existingImages: opportunity.images,
 					newImages: [],
 				});
@@ -113,6 +125,7 @@ const UpdateOpportunityModal = ({
 			"existingImages",
 			existingImages.filter((img) => img !== url),
 		);
+		setDeletedImages((prev) => [...prev, url]);
 	};
 
 	const removeNewImage = (index: number) => {
@@ -124,18 +137,33 @@ const UpdateOpportunityModal = ({
 
 	const handleClose = () => {
 		reset();
+		setDeletedImages([]);
 		onClose();
 	};
 
 	const onSubmit = (data: FormData) => {
-		const updatedData = {
-			id: opportunity?._id,
-			...data,
-		};
+		if (!opportunity) return;
 
-		console.log("Updating Project:", updatedData);
-
-		handleClose();
+		updateMutation.mutate(
+			{
+				id: opportunity._id,
+				title: data.title,
+				description: data.description,
+				location: data.location,
+				status: data.status as
+					| "ACTIVE"
+					| "UPCOMING"
+					| "UNDER REVIEW"
+					| "SOLD OUT",
+				images: data.newImages,
+				deleteImages: deletedImages,
+			},
+			{
+				onSuccess: () => {
+					handleClose();
+				},
+			},
+		);
 	};
 
 	if (!isOpen || !opportunity) return null;
@@ -184,14 +212,29 @@ const UpdateOpportunityModal = ({
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+						{/* Location */}
 						<div className="space-y-2">
 							<label className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#DBD6AC]/40 flex items-center gap-2">
 								<MapPin size={12} /> Location
 							</label>
-							<input
-								{...register("location")}
-								type="text"
-								className="w-full bg-transparent border-b border-[#DBD6AC]/20 py-2 text-[#DBD6AC] outline-none focus:border-[#DBD6AC] transition-colors text-sm italic"
+							<Controller
+								control={control}
+								name="location"
+								render={({ field }) => (
+									<CustomSelect
+										placeholder={
+											isAreasLoading
+												? "Loading..."
+												: "Select Location"
+										}
+										value={field.value || ""}
+										onChange={field.onChange}
+										options={
+											areas?.map((area) => area.name) ||
+											[]
+										}
+									/>
+								)}
 							/>
 							{errors.location && (
 								<p className="text-red-400 text-xs">
@@ -209,12 +252,9 @@ const UpdateOpportunityModal = ({
 										label="Market Status"
 										value={field.value || ""}
 										onChange={field.onChange}
-										options={[
-											"Active",
-											"Upcoming",
-											"Under Review",
-											"Sold Out",
-										]}
+										options={statusOptions.map(
+											(opt) => opt.value,
+										)}
 										placeholder="Select Status"
 									/>
 								)}
@@ -341,9 +381,12 @@ const UpdateOpportunityModal = ({
 					<div className="pt-4">
 						<button
 							type="submit"
-							className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-4 text-[11px] uppercase font-bold tracking-[0.5em] hover:bg-white transition-all duration-500 shadow-2xl"
+							disabled={updateMutation.isPending}
+							className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-4 text-[11px] uppercase font-bold tracking-[0.5em] hover:bg-white transition-all duration-500 shadow-2xl disabled:opacity-50 cursor-pointer"
 						>
-							Save Changes
+							{updateMutation.isPending
+								? "Updating..."
+								: "Save Changes"}
 						</button>
 					</div>
 				</form>
