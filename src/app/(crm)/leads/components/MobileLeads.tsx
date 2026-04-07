@@ -1,9 +1,6 @@
-import {
-	Mail,
-	Phone,
-	User,
-} from "lucide-react";
+import { Mail, Phone, User } from "lucide-react";
 import { Lead } from "../data/MOCK_LEADS";
+import { format, parseISO } from "date-fns";
 
 export const MobileLeads = ({
 	leads,
@@ -26,7 +23,9 @@ export const MobileLeads = ({
 						</span>
 					</div>
 					<span className="text-[9px] opacity-70 font-sans font-bold">
-						{lead.createdAt}
+						{lead.createdAt
+							? format(parseISO(lead.createdAt), "MM/dd/yy")
+							: "--/--/--"}
 					</span>
 				</div>
 

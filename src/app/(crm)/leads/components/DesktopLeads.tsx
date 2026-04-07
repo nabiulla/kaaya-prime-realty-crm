@@ -7,6 +7,7 @@ import {
 	MessageSquare,
 } from "lucide-react";
 import { Lead } from "../data/MOCK_LEADS";
+import { format, parseISO } from "date-fns";
 
 export const DesktopLeads = ({
 	leads,
@@ -70,10 +71,12 @@ export const DesktopLeads = ({
 						&quot;{lead.message}&quot;
 					</p>
 				</div>
-				<div className="border-r border-[#DBD6AC]/10  flex flex-col justify-center items-center opacity-60">
+				<div className="border-r border-[#DBD6AC]/10 flex flex-col justify-center items-center opacity-60">
 					<Calendar size={14} />
-					<span className="text-[10px] tracking-widest">
-						{lead.createdAt}
+					<span className="text-[10px] tracking-widest uppercase">
+						{lead.createdAt
+							? format(parseISO(lead.createdAt), "MMM dd, yyyy")
+							: "N/A"}
 					</span>
 				</div>
 				<div className="border-r border-[#DBD6AC]/10  flex flex-col justify-center items-center">
