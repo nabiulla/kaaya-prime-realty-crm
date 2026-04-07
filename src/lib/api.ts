@@ -34,7 +34,7 @@ api.interceptors.response.use(
 
 					setTimeout(() => {
 						window.location.replace("/login");
-					}, 2000);
+					}, 0);
 				}
 			}
 		}
