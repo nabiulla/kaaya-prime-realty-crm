@@ -14,11 +14,18 @@ import {
 } from "lucide-react";
 import ReactPaginate from "react-paginate";
 import { Lead, MOCK_LEADS } from "./data/MOCK_LEADS";
+import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 
 /* -------------------------------------------------------------------------- */
 /* MOBILE CARDS                                                               */
 /* -------------------------------------------------------------------------- */
-const MobileLeads = ({ leads }: { leads: Lead[] }) => (
+const MobileLeads = ({
+	leads,
+	onDelete,
+}: {
+	leads: Lead[];
+	onDelete: (id: string) => void;
+}) => (
 	<div className="flex flex-col gap-4 bg-[#2F4F4D]">
 		{leads.map((lead) => (
 			<div
@@ -59,6 +66,15 @@ const MobileLeads = ({ leads }: { leads: Lead[] }) => (
 				<div className="min-h-16 flex items-start justify-center p-4 italic text-[11px] text-center opacity-80 leading-snug">
 					&quot;{lead.message}&quot;
 				</div>
+
+				<div className="flex justify-center p-3 border-t border-[#DBD6AC]/10">
+					<button
+						onClick={() => onDelete(lead._id)}
+						className="text-red-400 text-[9px] uppercase tracking-widest hover:text-red-300"
+					>
+						Delete
+					</button>
+				</div>
 			</div>
 		))}
 	</div>
@@ -67,9 +83,15 @@ const MobileLeads = ({ leads }: { leads: Lead[] }) => (
 /* -------------------------------------------------------------------------- */
 /* DESKTOP TABLE                                                              */
 /* -------------------------------------------------------------------------- */
-const DesktopLeads = ({ leads }: { leads: Lead[] }) => (
+const DesktopLeads = ({
+	leads,
+	onDelete,
+}: {
+	leads: Lead[];
+	onDelete: (id: string) => void;
+}) => (
 	<div className="flex flex-col">
-		<div className="grid grid-cols-5 border-b border-[#DBD6AC]/20 bg-[#DBD6AC] text-[#2F4F4D] h-10 items-center text-[10px] uppercase font-bold tracking-[0.2em]">
+		<div className="grid grid-cols-6 border-b border-[#DBD6AC]/20 bg-[#DBD6AC] text-[#2F4F4D] h-10 items-center text-[10px] uppercase font-bold tracking-[0.2em]">
 			<div className="border-r border-[#2F4F4D]/10 h-full flex items-center justify-center">
 				Identity
 			</div>
@@ -85,12 +107,15 @@ const DesktopLeads = ({ leads }: { leads: Lead[] }) => (
 			<div className="h-full flex items-center justify-center">
 				Timestamp
 			</div>
+			<div className="h-full flex items-center justify-center">
+				Action
+			</div>
 		</div>
 
 		{leads.map((lead) => (
 			<div
 				key={lead._id}
-				className="grid grid-cols-5 border-b border-[#DBD6AC]/10 h-24 items-stretch group hover:bg-[#DBD6AC]/5 transition-colors"
+				className="grid grid-cols-6 border-b border-[#DBD6AC]/10 h-24 items-stretch group hover:bg-[#DBD6AC]/5 transition-colors"
 			>
 				<div className="border-r border-[#DBD6AC]/10 flex items-center justify-center flex-col text-center">
 					<User size={16} className="mb-1 opacity-50" />
@@ -120,11 +145,19 @@ const DesktopLeads = ({ leads }: { leads: Lead[] }) => (
 						&quot;{lead.message}&quot;
 					</p>
 				</div>
-				<div className="flex flex-col justify-center items-center opacity-60">
-					<Calendar size={14} className="mb-1" />
+				<div className="border-r border-[#DBD6AC]/10  flex flex-col justify-center items-center opacity-60">
+					<Calendar size={14} />
 					<span className="text-[10px] tracking-widest">
 						{lead.createdAt}
 					</span>
+				</div>
+				<div className="border-r border-[#DBD6AC]/10  flex flex-col justify-center items-center">
+					<button
+						onClick={() => onDelete(lead._id)}
+						className="border border-red-500/40 px-3 py-1 text-red-400 text-[9px] uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all cursor-pointer"
+					>
+						Delete
+					</button>
 				</div>
 			</div>
 		))}
@@ -136,11 +169,14 @@ const DesktopLeads = ({ leads }: { leads: Lead[] }) => (
 /* -------------------------------------------------------------------------- */
 const Leads = () => {
 	const [search, setSearch] = useState("");
+	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+	const [leads, setLeads] = useState(MOCK_LEADS);
 	const [currentPage, setCurrentPage] = useState(0);
 	const leadsPerPage = 5;
 
 	// Filter logic
-	const filteredLeads = MOCK_LEADS.filter(
+	const filteredLeads = leads.filter(
 		(l) =>
 			l.name.toLowerCase().includes(search.toLowerCase()) ||
 			l.email.toLowerCase().includes(search.toLowerCase()),
@@ -153,6 +189,31 @@ const Leads = () => {
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);
 		window.scrollTo(0, 0);
+	};
+
+	const openDeleteModal = (id: string) => {
+		setSelectedLeadId(id);
+		setIsDeleteOpen(true);
+	};
+
+	const closeDeleteModal = () => {
+		setIsDeleteOpen(false);
+		setSelectedLeadId(null);
+	};
+
+	const confirmDelete = () => {
+		if (!selectedLeadId) return;
+
+		setLeads((prev) => {
+			const updated = prev.filter((l) => l._id !== selectedLeadId);
+
+			const maxPage = Math.ceil(updated.length / leadsPerPage) - 1;
+			if (currentPage > maxPage) setCurrentPage(Math.max(maxPage, 0));
+
+			return updated;
+		});
+
+		closeDeleteModal();
 	};
 
 	return (
@@ -182,10 +243,10 @@ const Leads = () => {
 			</div>
 
 			<div className="md:hidden p-4">
-				<MobileLeads leads={currentLeads} />
+				<MobileLeads leads={currentLeads} onDelete={openDeleteModal} />
 			</div>
 			<div className="hidden md:block">
-				<DesktopLeads leads={currentLeads} />
+				<DesktopLeads leads={currentLeads} onDelete={openDeleteModal} />
 			</div>
 
 			<div className="border-t border-[#DBD6AC]/20 py-8 bg-[#2F4F4D]">
@@ -213,6 +274,16 @@ const Leads = () => {
 					{filteredLeads.length} leads
 				</div>
 			</div>
+
+			<DeleteConfirmationModal
+				isOpen={isDeleteOpen}
+				onClose={closeDeleteModal}
+				onConfirm={confirmDelete}
+				title="Delete Lead"
+				description="This lead will be permanently removed. This action cannot be undone."
+				confirmText="Delete Lead"
+				cancelText="Cancel"
+			/>
 		</div>
 	);
 };
