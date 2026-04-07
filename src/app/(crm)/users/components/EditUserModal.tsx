@@ -7,6 +7,7 @@ import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import CustomSelect from "@/components/ui/CustomSelect";
+import { useUpdateUser } from "@/queries/users.query";
 
 const schema = z.object({
 	name: z.string().min(2, "Please enter the user's full name"),
@@ -43,6 +44,8 @@ const EditUserModal = ({ isOpen, onClose, user }: EditUserModalProps) => {
 		},
 	});
 
+	const { mutate: updateUser, isPending } = useUpdateUser();
+
 	useEffect(() => {
 		if (!user) return;
 
@@ -58,13 +61,26 @@ const EditUserModal = ({ isOpen, onClose, user }: EditUserModalProps) => {
 	}, [user, reset]);
 
 	const onSubmit = (data: FormData) => {
-		const payload = {
-			...data,
-			role: data.role.toLowerCase(),
-		};
+		if (!user) return;
 
-		console.log("Updating User:", user?.id, payload);
-		onClose();
+		updateUser(
+			{
+				id: user.id,
+				payload: {
+					username: data.name,
+					email: data.email,
+					role: data.role.toLowerCase() as
+						| "admin"
+						| "manager"
+						| "editor",
+				},
+			},
+			{
+				onSuccess: () => {
+					onClose();
+				},
+			},
+		);
 	};
 
 	return (
@@ -176,11 +192,15 @@ const EditUserModal = ({ isOpen, onClose, user }: EditUserModalProps) => {
 							<div className="pt-4">
 								<button
 									type="submit"
+									disabled={isPending}
 									className="group relative w-full py-3 md:py-5 bg-[#DBD6AC] text-[#2F4F4D] overflow-hidden cursor-pointer rounded-sm shadow-lg active:scale-[0.98] transition-transform"
 								>
 									<div className="absolute inset-0 w-0 bg-[#2F4F4D] group-hover:w-full transition-all duration-500 ease-in-out" />
 									<span className="relative z-10 font-bold uppercase tracking-widest text-sm group-hover:text-[#DBD6AC] transition-colors duration-500 flex items-center justify-center gap-3">
-										<Save size={18} /> Save Changes
+										<Save size={18} />
+										{isPending
+											? "Saving..."
+											: "Save Changes"}
 									</span>
 								</button>
 								<button

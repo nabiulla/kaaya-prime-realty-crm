@@ -13,11 +13,14 @@ import {
 	Plus,
 } from "lucide-react";
 import ReactPaginate from "react-paginate";
-import { Role, USERS_DATA } from "./data/USERS_DATA";
+import { Role, User } from "@/api/users.api";
+import { useDeleteUser, useSearchUsers, useUsers } from "@/queries/users.query";
 import AddUserModal from "./components/AddUserModal";
 import ViewUserModal from "./components/ViewUserModal";
 import EditUserModal from "./components/EditUserModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
+import PageLoader from "@/components/PageLoader";
+import { useDebounce } from "use-debounce";
 
 type SelectedUser = {
 	id: string;
@@ -36,51 +39,59 @@ const Users = () => {
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 5;
 
-	const filtered = USERS_DATA.filter(
-		(u) =>
-			u.name.toLowerCase().includes(search.toLowerCase()) ||
-			u.email.toLowerCase().includes(search.toLowerCase()) ||
-			u.role.toLowerCase().includes(search.toLowerCase()),
-	);
+	const { data, isLoading } = useUsers(currentPage + 1, itemsPerPage);
+	const { mutate: deleteUser } = useDeleteUser();
 
-	const pageCount = Math.ceil(filtered.length / itemsPerPage);
-	const currentItems = filtered.slice(
-		currentPage * itemsPerPage,
-		(currentPage + 1) * itemsPerPage,
-	);
+	const normalizedSearch = search.trim().toLowerCase();
+
+	const [debouncedSearch] = useDebounce(normalizedSearch, 300);
+
+	const { data: searchData, isLoading: isSearching } =
+		useSearchUsers(debouncedSearch);
+
+	const users = debouncedSearch ? searchData?.data || [] : data?.data || [];
+
+	const pageCount = debouncedSearch ? 1 : data?.pagination?.totalPages || 0;
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);
 		window.scrollTo(0, 0);
 	};
 
-	const handleViewUser = (user: SelectedUser) => {
+	const handleViewUser = (user: User) => {
 		setSelectedUser({
-			id: user.id,
-			name: user.name,
+			id: user._id,
+			name: user.username,
 			email: user.email,
 			role: user.role,
 		});
 		setIsViewOpen(true);
 	};
 
-	const handleEditUser = (user: SelectedUser) => {
+	const handleEditUser = (user: User) => {
 		setSelectedUser({
-			id: user.id,
-			name: user.name,
+			id: user._id,
+			name: user.username,
 			email: user.email,
 			role: user.role,
 		});
 		setIsEditOpen(true);
 	};
 
-	const handleDeleteUser = (user: SelectedUser) => {
-		setSelectedUser(user);
+	const handleDeleteUser = (user: User) => {
+		setSelectedUser({
+			id: user._id,
+			name: user.username,
+			email: user.email,
+			role: user.role,
+		});
 		setIsDeleteOpen(true);
 	};
 
 	const confirmDelete = () => {
-		console.log("Deleting user:", selectedUser?.id);
+		if (!selectedUser) return;
+
+		deleteUser(selectedUser.id);
 		setIsDeleteOpen(false);
 	};
 
@@ -97,6 +108,10 @@ const Users = () => {
 				return "border-[#DBD6AC]/20 text-[#DBD6AC]/50";
 		}
 	};
+
+	if (isLoading) {
+		return <PageLoader />;
+	}
 
 	return (
 		<div className="bg-[#2F4F4D] -m-4 min-h-screen text-[#DBD6AC] font-cormorant overflow-x-hidden flex flex-col">
@@ -116,12 +131,17 @@ const Users = () => {
 					<input
 						type="text"
 						placeholder="SEARCH USERS..."
-						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 uppercase text-[10px] md:text-xs tracking-tighter"
+						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 text-[10px] md:text-xs tracking-tighter"
 						onChange={(e) => {
 							setSearch(e.target.value);
 							setCurrentPage(0);
 						}}
 					/>
+					{isSearching && debouncedSearch && (
+						<div className="absolute right-4">
+							<div className="w-3 h-3 border border-[#DBD6AC]/40 border-t-[#DBD6AC] rounded-full animate-spin" />
+						</div>
+					)}
 				</div>
 
 				<button
@@ -141,18 +161,18 @@ const Users = () => {
 			{/* --- TABLE-STYLE LIST --- */}
 			<div className="p-4 flex-1">
 				<div className="w-full space-y-4">
-					{currentItems.map((user) => (
+					{users.map((user) => (
 						<div
-							key={user.id}
+							key={user._id}
 							className="group flex flex-col md:flex-row items-start md:items-center justify-between p-6 bg-[#DBD6AC]/5 border border-[#DBD6AC]/10 hover:border-[#DBD6AC]/40 transition-all duration-500"
 						>
 							<div className="flex items-center gap-6 mb-4 md:mb-0">
 								<div className="w-12 h-12 flex items-center justify-center bg-[#DBD6AC] text-[#2F4F4D] rounded-full font-bold text-lg border-4 border-[#2F4F4D] shadow-xl">
-									{user.name.charAt(0)}
+									{user.username.charAt(0)}
 								</div>
 								<div>
 									<h3 className="text-xl font-bold uppercase tracking-wider leading-none mb-1">
-										{user.name}
+										{user.username}
 									</h3>
 									<div className="flex items-center gap-2 text-[12px] md:text-[13px] opacity-80 font-sans tracking-tight italic">
 										<Mail size={12} /> {user.email}
@@ -195,10 +215,16 @@ const Users = () => {
 						</div>
 					))}
 
-					{filtered.length === 0 && (
+					{isSearching && debouncedSearch.length > 0 && (
+						<div className="h-0.5 w-full bg-[#DBD6AC]/10 overflow-hidden">
+							<div className="h-full w-1/3 bg-[#DBD6AC] animate-[loading_1s_infinite]" />
+						</div>
+					)}
+
+					{users.length === 0 && (
 						<div className="py-20 text-center border border-dashed border-[#DBD6AC]/10">
 							<p className="uppercase tracking-[0.5em] opacity-30 text-sm">
-								No personnel found in current sector
+								No personnel found
 							</p>
 						</div>
 					)}

@@ -1,11 +1,13 @@
 "use client";
 
-import { X, User, Mail, Lock } from "lucide-react";
+import { X, User, Mail, Lock, EyeOff, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import CustomSelect from "@/components/ui/CustomSelect";
+import { useCreateUser } from "@/queries/users.query";
+import { useState } from "react";
 
 // Validation Schema
 const schema = z.object({
@@ -29,6 +31,10 @@ interface AddUserModalProps {
 }
 
 const AddUserModal = ({ isOpen, onClose }: AddUserModalProps) => {
+	const [showPassword, setShowPassword] = useState(false);
+
+	const { mutate: createUser, isPending } = useCreateUser();
+
 	const {
 		register,
 		handleSubmit,
@@ -51,8 +57,19 @@ const AddUserModal = ({ isOpen, onClose }: AddUserModalProps) => {
 	};
 
 	const onSubmit = (data: FormData) => {
-		console.log("New User Registered:", data);
-		handleClose();
+		createUser(
+			{
+				username: data.name,
+				email: data.email,
+				password: data.password,
+				role: data.role.toLowerCase() as "admin" | "manager" | "editor",
+			},
+			{
+				onSuccess: () => {
+					handleClose();
+				},
+			},
+		);
 	};
 
 	return (
@@ -144,19 +161,40 @@ const AddUserModal = ({ isOpen, onClose }: AddUserModalProps) => {
 									<label className="text-[11px] font-bold uppercase tracking-wider text-[#DBD6AC]/60 mb-2 flex items-center gap-2">
 										<Lock size={14} /> Password
 									</label>
+
 									<div className="flex items-center border-b border-[#DBD6AC]/20 group-focus-within:border-[#DBD6AC] transition-all duration-500 pb-2">
 										<input
 											{...register("password")}
-											type="password"
+											type={
+												showPassword
+													? "text"
+													: "password"
+											}
 											placeholder="Min. 8 characters"
 											className="bg-transparent w-full outline-none text-[#DBD6AC] text-base placeholder:text-[#DBD6AC]/20"
 										/>
+
+										<button
+											type="button"
+											onClick={() =>
+												setShowPassword(!showPassword)
+											}
+											className="ml-2 text-[#DBD6AC]/50 hover:text-[#DBD6AC] transition-colors cursor-pointer"
+										>
+											{showPassword ? (
+												<EyeOff size={16} />
+											) : (
+												<Eye size={16} />
+											)}
+										</button>
 									</div>
+
 									{errors.password && (
 										<p className="text-red-400 text-xs mt-1 italic">
 											{errors.password.message}
 										</p>
 									)}
+
 									<p className="text-[#DBD6AC]/50 text-[11px] mt-1">
 										Must contain uppercase, lowercase,
 										number & symbol
@@ -194,11 +232,14 @@ const AddUserModal = ({ isOpen, onClose }: AddUserModalProps) => {
 							<div className="pt-4">
 								<button
 									type="submit"
+									disabled={isPending}
 									className="group relative w-full py-3 md:py-5 bg-[#DBD6AC] text-[#2F4F4D] overflow-hidden cursor-pointer rounded-sm shadow-lg active:scale-[0.98] transition-transform"
 								>
 									<div className="absolute inset-0 w-0 bg-[#2F4F4D] group-hover:w-full transition-all duration-500 ease-in-out" />
 									<span className="relative z-10 font-bold uppercase tracking-widest text-sm group-hover:text-[#DBD6AC] transition-colors duration-500">
-										Create User Account
+										{isPending
+											? "Creating..."
+											: "Create User Account"}
 									</span>
 								</button>
 								<p className="text-center mt-4 text-[11px] opacity-40 font-medium">
