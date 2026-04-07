@@ -1,5 +1,6 @@
 "use client";
 
+import { Area } from "@/api/areas.api";
 import {
 	X,
 	Globe,
@@ -9,7 +10,6 @@ import {
 	ExternalLink,
 } from "lucide-react";
 import Image from "next/image";
-import { Area } from "../data/MOCK_AREAS";
 
 interface ViewAreaModalProps {
 	area: Area | null;
@@ -67,7 +67,7 @@ const ViewAreaModal = ({ area, isOpen, onClose }: ViewAreaModalProps) => {
 								</h4>
 							</div>
 							<p className="text-sm md:text-lg italic leading-relaxed font-sans opacity-90">
-								{area.content}
+								{area.description}
 							</p>
 						</section>
 

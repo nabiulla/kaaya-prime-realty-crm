@@ -14,10 +14,13 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import { useUpdateArea } from "@/queries/areas.query";
+import { UpdateAreaPayload } from "@/api/areas.api";
 
 const schema = z.object({
+	_id: z.string(),
 	name: z.string().min(1, "Area name is required"),
-	content: z.string().min(10, "Content must be at least 10 characters"),
+	description: z.string().min(10, "Content must be at least 10 characters"),
 	image: z
 		.union([z.instanceof(File), z.string()])
 		.nullable()
@@ -27,8 +30,9 @@ const schema = z.object({
 });
 
 type FormData = {
+	_id: string;
 	name: string;
-	content: string;
+	description: string;
 	image: File | string | null;
 	metaTitle: string;
 	metaDescription: string;
@@ -37,12 +41,14 @@ type FormData = {
 interface UpdateAreaModalProps {
 	isOpen: boolean;
 	onClose: () => void;
+	areaId?: string;
 	initialData: FormData | null;
 }
 
 const UpdateAreaModal = ({
 	isOpen,
 	onClose,
+	areaId,
 	initialData,
 }: UpdateAreaModalProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +63,8 @@ const UpdateAreaModal = ({
 	} = useForm<FormData>({
 		resolver: zodResolver(schema),
 	});
+
+	const updateAreaMutation = useUpdateArea();
 
 	const selectedImage = useWatch({ control, name: "image" });
 
@@ -82,10 +90,30 @@ const UpdateAreaModal = ({
 	};
 
 	const onSubmit = (data: FormData) => {
-		console.log("Updating Area Assets:", data);
-		// Here you would check if 'image' is a File (upload to S3/Cloudinary)
-		// or a string (keep existing URL)
-		onClose();
+		if (!initialData || !areaId) return;
+
+		const payload: UpdateAreaPayload = {
+			name: data.name,
+			description: data.description,
+			metaTitle: data.metaTitle,
+			metaDescription: data.metaDescription,
+		};
+
+		if (data.image instanceof File) {
+			payload.imageFile = data.image;
+		}
+
+		// Pass the area ID from initialData directly
+		updateAreaMutation.mutate(
+			{
+				id: areaId,
+				payload,
+			},
+			{
+				onSuccess: () => onClose(),
+				onError: (err) => console.error("Update failed:", err),
+			},
+		);
 	};
 
 	return (
@@ -200,13 +228,13 @@ const UpdateAreaModal = ({
 							<AlignLeft size={12} /> Description
 						</label>
 						<textarea
-							{...register("content")}
+							{...register("description")}
 							rows={5}
 							className="w-full bg-[#DBD6AC]/5 border border-[#DBD6AC]/20 p-4 text-[#DBD6AC] outline-none focus:border-[#DBD6AC]/40 transition-colors text-sm font-sans italic resize-y leading-relaxed"
 						/>
-						{errors.content && (
+						{errors.description && (
 							<p className="text-red-400 text-[10px] uppercase tracking-tighter">
-								{errors.content.message}
+								{errors.description.message}
 							</p>
 						)}
 					</div>

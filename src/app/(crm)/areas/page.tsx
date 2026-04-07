@@ -12,11 +12,15 @@ import {
 } from "lucide-react";
 import ReactPaginate from "react-paginate";
 import Image from "next/image";
-import { Area, MOCK_AREAS } from "./data/MOCK_AREAS";
 import ViewAreaModal from "./components/ViewAreaModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import AddAreaModal from "./components/AddAreaModal";
 import UpdateAreaModal from "./components/UpdateAreaModal";
+import { useAreas, useDeleteArea, useSearchAreas } from "@/queries/areas.query";
+import PageLoader from "@/components/PageLoader";
+import { Area } from "@/api/areas.api";
+import { toast } from "sonner";
+import { useDebounce } from "use-debounce";
 
 const Areas = () => {
 	const [search, setSearch] = useState("");
@@ -30,14 +34,22 @@ const Areas = () => {
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
 
-	const filtered = MOCK_AREAS.filter(
-		(area) =>
-			area.name.toLowerCase().includes(search.toLowerCase()) ||
-			area.slug.toLowerCase().includes(search.toLowerCase()),
-	);
+	const [debouncedSearch] = useDebounce(search, 500);
 
-	const pageCount = Math.ceil(filtered.length / itemsPerPage);
-	const currentItems = filtered.slice(
+	const { data: areasData, isLoading } = useAreas();
+	const { mutate: deleteAreaMutate } = useDeleteArea();
+	const areas = areasData?.data || [];
+
+	const { data: searchData, isLoading: isSearchLoading } =
+		useSearchAreas(debouncedSearch);
+
+	const areasToShow =
+		debouncedSearch.trim().length > 0
+			? searchData?.data || []
+			: areasData?.data || [];
+
+	const pageCount = Math.ceil(areasToShow.length / itemsPerPage);
+	const currentItems = areasToShow.slice(
 		currentPage * itemsPerPage,
 		(currentPage + 1) * itemsPerPage,
 	);
@@ -65,12 +77,33 @@ const Areas = () => {
 	const handleConfirmDelete = () => {
 		if (!areaToDelete) return;
 
-		// TODO: call API delete here
-		console.log("Deleting:", areaToDelete);
-
-		setIsDeleteOpen(false);
-		setAreaToDelete(null);
+		deleteAreaMutate(areaToDelete._id, {
+			onSuccess: () => {
+				toast.success(
+					`"${areaToDelete.name}" has been deleted successfully!`,
+				);
+				setIsDeleteOpen(false);
+				setAreaToDelete(null);
+			},
+			onError: (error) => {
+				toast.error(`Failed to delete area: ${error.message}`);
+				setIsDeleteOpen(false);
+				setAreaToDelete(null);
+			},
+		});
 	};
+
+	if (isLoading) {
+		return <PageLoader />;
+	}
+
+	if (!areas && !isLoading) {
+		return (
+			<div className="flex justify-center items-center h-64 text-[#DBD6AC]">
+				No areas found.
+			</div>
+		);
+	}
 
 	return (
 		<div className="bg-[#2F4F4D] -m-4 min-h-screen text-[#DBD6AC] font-cormorant overflow-x-hidden flex flex-col">
@@ -90,12 +123,17 @@ const Areas = () => {
 					<input
 						type="text"
 						placeholder="SEARCH AREAS..."
-						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 uppercase text-[10px] md:text-xs tracking-tighter"
+						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 text-[10px] md:text-xs tracking-tighter"
 						onChange={(e) => {
 							setSearch(e.target.value);
 							setCurrentPage(0);
 						}}
 					/>
+					{isSearchLoading && debouncedSearch && (
+						<div className="absolute right-4">
+							<div className="w-3 h-3 border border-[#DBD6AC]/40 border-t-[#DBD6AC] rounded-full animate-spin" />
+						</div>
+					)}
 				</div>
 
 				<button
@@ -111,6 +149,12 @@ const Areas = () => {
 					</span>
 				</button>
 			</div>
+
+			{isSearchLoading && debouncedSearch.length > 0 && (
+				<div className="h-0.5 w-full bg-[#DBD6AC]/10 overflow-hidden">
+					<div className="h-full w-1/3 bg-[#DBD6AC] animate-[loading_1s_infinite]" />
+				</div>
+			)}
 
 			{/* --- GRID --- */}
 			<div className="p-4 flex-1">
@@ -149,7 +193,7 @@ const Areas = () => {
 								</div>
 
 								<p className="text-sm font-sans opacity-70 leading-relaxed mb-6 line-clamp-3 italic">
-									{area.content}
+									{area.description}
 								</p>
 
 								{/* Actions */}
@@ -220,6 +264,7 @@ const Areas = () => {
 					setIsEditModalOpen(false);
 					setAreaToEdit(null);
 				}}
+				areaId={areaToEdit?._id}
 				initialData={areaToEdit}
 			/>
 

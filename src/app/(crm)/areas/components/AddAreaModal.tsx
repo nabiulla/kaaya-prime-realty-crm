@@ -14,11 +14,12 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import { useCreateArea } from "@/queries/areas.query";
 
 const schema = z.object({
 	name: z.string().min(1, "Area name is required"),
-	content: z.string().min(10, "Content must be at least 10 characters"),
-	image: z
+	description: z.string().min(10, "Content must be at least 10 characters"),
+	imageFile: z
 		.instanceof(File)
 		.nullable()
 		.refine((file) => file !== null, "A feature image is required"),
@@ -28,8 +29,8 @@ const schema = z.object({
 
 type FormData = {
 	name: string;
-	content: string;
-	image: File | null;
+	description: string;
+	imageFile: File | null;
 	metaTitle: string;
 	metaDescription: string;
 };
@@ -53,34 +54,49 @@ const AddAreaModal = ({ isOpen, onClose }: AddAreaModalProps) => {
 		resolver: zodResolver(schema),
 		defaultValues: {
 			name: "",
-			content: "",
+			description: "",
 			metaTitle: "",
 			metaDescription: "",
-			image: null,
+			imageFile: null,
 		},
 	});
+
+	const createAreaMutation = useCreateArea();
 
 	// Reset form when modal closes
 	useEffect(() => {
 		if (!isOpen) reset();
 	}, [isOpen, reset]);
 
-	const selectedImage = useWatch({ control, name: "image" });
+	const selectedImage = useWatch({ control, name: "imageFile" });
 
 	if (!isOpen) return null;
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		if (e.target.files?.[0]) {
-			setValue("image", e.target.files[0], { shouldValidate: true });
+			setValue("imageFile", e.target.files[0], { shouldValidate: true });
 		}
 	};
 
 	const getPreview = (file: File) => URL.createObjectURL(file);
 
-	const onSubmit = (data: FormData) => {
-		// slug will be handled by your API logic
-		console.log("Registering New Domain:", data);
-		onClose();
+	const onSubmit = async (data: FormData) => {
+		if (!data.imageFile) return;
+
+		try {
+			await createAreaMutation.mutateAsync({
+				name: data.name,
+				description: data.description,
+				imageFile: data.imageFile,
+				metaTitle: data.metaTitle,
+				metaDescription: data.metaDescription,
+				opportunities: [],
+			});
+			reset();
+			onClose();
+		} catch (error) {
+			console.error("Failed to create area:", error);
+		}
 	};
 
 	return (
@@ -166,7 +182,7 @@ const AddAreaModal = ({ isOpen, onClose }: AddAreaModalProps) => {
 								<button
 									type="button"
 									onClick={() =>
-										setValue("image", null, {
+										setValue("imageFile", null, {
 											shouldValidate: true,
 										})
 									}
@@ -176,9 +192,9 @@ const AddAreaModal = ({ isOpen, onClose }: AddAreaModalProps) => {
 								</button>
 							</div>
 						)}
-						{errors.image && (
+						{errors.imageFile && (
 							<p className="text-red-400 text-[10px] uppercase tracking-tighter">
-								{errors.image.message}
+								{errors.imageFile.message}
 							</p>
 						)}
 					</div>
@@ -189,14 +205,14 @@ const AddAreaModal = ({ isOpen, onClose }: AddAreaModalProps) => {
 							<AlignLeft size={12} /> Description
 						</label>
 						<textarea
-							{...register("content")}
+							{...register("description")}
 							rows={5}
 							className="w-full bg-[#DBD6AC]/5 border border-[#DBD6AC]/20 p-4 text-[#DBD6AC] outline-none focus:border-[#DBD6AC]/40 transition-colors text-sm font-sans italic resize-y leading-relaxed"
 							placeholder="Describe the architectural significance and market value of this area..."
 						/>
-						{errors.content && (
+						{errors.description && (
 							<p className="text-red-400 text-[10px] uppercase tracking-tighter">
-								{errors.content.message}
+								{errors.description.message}
 							</p>
 						)}
 					</div>
@@ -256,9 +272,12 @@ const AddAreaModal = ({ isOpen, onClose }: AddAreaModalProps) => {
 
 					<button
 						type="submit"
+						disabled={createAreaMutation.isPending}
 						className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-5 text-[11px] uppercase font-bold tracking-[0.6em] hover:bg-white transition-all duration-700 shadow-2xl cursor-pointer"
 					>
-						Publish Area
+						{createAreaMutation.isPending
+							? "Publishing..."
+							: "Publish Area"}
 					</button>
 				</form>
 			</div>
