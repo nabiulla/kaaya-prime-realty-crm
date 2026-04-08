@@ -35,8 +35,13 @@ export interface GetAllBlogsResponse {
 	pagination: Pagination;
 }
 
-export const getAllBlogs = async (): Promise<GetAllBlogsResponse> => {
-	const response = await api.get("/blogs/get-all");
+export const getAllBlogs = async (
+	page = 1,
+	limit = 6,
+): Promise<GetAllBlogsResponse> => {
+	const response = await api.get("/blogs/get-all", {
+		params: { page, limit },
+	});
 	return response.data;
 };
 
@@ -52,9 +57,11 @@ export interface SearchBlogsResponse {
 
 export const searchBlogsByTitle = async (
 	title: string,
-): Promise<SearchBlogsResponse> => {
+	page = 1,
+	limit = 6,
+): Promise<GetAllBlogsResponse> => {
 	const response = await api.get("/blogs/search/title", {
-		params: { title },
+		params: { title, page, limit },
 	});
 	return response.data;
 };

@@ -35,26 +35,34 @@ const Blog = () => {
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
 
-	const { data: blogs = [], isLoading } = useBlogs();
-	const { mutate: deleteBlog } = useDeleteBlog();
-
 	const [debouncedSearch] = useDebounce(search, 500);
 
-	const { data: searchedBlogs = [], isFetching: isSearchLoading } =
-		useSearchBlogs(debouncedSearch);
+	const { data: blogsData, isLoading } = useBlogs(
+		currentPage + 1,
+		itemsPerPage,
+	);
+	const { data: searchedBlogsData, isFetching: isSearchLoading } =
+		useSearchBlogs(debouncedSearch, currentPage + 1, itemsPerPage);
 
-	const filtered = debouncedSearch.trim() ? searchedBlogs : blogs;
+	const blogs = blogsData?.data || [];
+	const totalItems = blogsData?.pagination?.total || 0;
+
+	const filtered = debouncedSearch.trim()
+		? searchedBlogsData?.data || []
+		: blogs;
+	const totalItemsFiltered = debouncedSearch.trim()
+		? searchedBlogsData?.pagination?.total || 0
+		: totalItems;
+
+	const pageCount = Math.ceil(totalItemsFiltered / itemsPerPage);
+	const currentItems = filtered;
+
+	const { mutate: deleteBlog } = useDeleteBlog();
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setSearch(e.target.value);
 		setCurrentPage(0);
 	};
-
-	const pageCount = Math.ceil(filtered.length / itemsPerPage);
-	const currentItems = filtered.slice(
-		currentPage * itemsPerPage,
-		(currentPage + 1) * itemsPerPage,
-	);
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);

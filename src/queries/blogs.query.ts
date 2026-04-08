@@ -12,11 +12,11 @@ import {
 /* GET ALL BLOGS                                                              */
 /* -------------------------------------------------------------------------- */
 
-export const useBlogs = () => {
+export const useBlogs = (page: number, limit: number) => {
 	return useQuery({
-		queryKey: ["blogs"],
-		queryFn: getAllBlogs,
-		select: (res) => res.data,
+		queryKey: ["blogs", page, limit],
+		queryFn: () => getAllBlogs(page, limit),
+		select: (res) => res,
 	});
 };
 
@@ -24,13 +24,13 @@ export const useBlogs = () => {
 /* SEARCH BLOGS                                                               */
 /* -------------------------------------------------------------------------- */
 
-export const useSearchBlogs = (title: string) => {
+export const useSearchBlogs = (title: string, page: number, limit: number) => {
 	return useQuery({
-		queryKey: ["blogs", "search", title],
-		queryFn: () => searchBlogsByTitle(title),
+		queryKey: ["blogs", "search", title, page, limit],
+		queryFn: () => searchBlogsByTitle(title, page, limit),
 		enabled: title.trim().length > 0,
 		staleTime: 1000 * 30,
-		select: (res) => res.data,
+		select: (res) => res,
 	});
 };
 
@@ -65,7 +65,6 @@ export const useUpdateBlog = () => {
 		},
 	});
 };
-
 
 /* -------------------------------------------------------------------------- */
 /* DELETE BLOGS                                                               */
