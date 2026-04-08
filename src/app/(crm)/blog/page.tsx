@@ -14,31 +14,36 @@ import {
 import ReactPaginate from "react-paginate";
 import Image from "next/image";
 import { format } from "date-fns";
-import { BlogEntry, MOCK_BLOGS } from "./data/MOCK_BLOGS";
+import { useBlogs, useDeleteBlog, useSearchBlogs } from "@/queries/blogs.query";
 import ViewBlogModal from "./components/ViewBlogModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import AddBlogModal from "./components/AddBlogModal";
-import UpdateBlogModal, {
-	UpdateBlogPayload,
-} from "./components/UpdateBlogModal";
+import UpdateBlogModal from "./components/UpdateBlogModal";
+import type { Blog } from "@/api/blogs.api";
+import PageLoader from "@/components/PageLoader";
+import { useDebounce } from "use-debounce";
 
 const Blog = () => {
 	const [search, setSearch] = useState("");
-	const [selectedBlog, setSelectedBlog] = useState<BlogEntry | null>(null);
+	const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
 	const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 	const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 	const [isUpdateOpen, setIsUpdateOpen] = useState(false);
-	const [editingBlog, setEditingBlog] = useState<BlogEntry | null>(null);
+	const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-	const [deletingBlog, setDeletingBlog] = useState<BlogEntry | null>(null);
+	const [deletingBlog, setDeletingBlog] = useState<Blog | null>(null);
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
 
-	const filtered = MOCK_BLOGS.filter(
-		(blog) =>
-			blog.title.toLowerCase().includes(search.toLowerCase().trim()) ||
-			blog.slug.toLowerCase().includes(search.toLowerCase().trim()),
-	);
+	const { data: blogs = [], isLoading } = useBlogs();
+	const { mutate: deleteBlog } = useDeleteBlog();
+
+	const [debouncedSearch] = useDebounce(search, 500);
+
+	const { data: searchedBlogs = [], isFetching: isSearchLoading } =
+		useSearchBlogs(debouncedSearch);
+
+	const filtered = debouncedSearch.trim() ? searchedBlogs : blogs;
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setSearch(e.target.value);
@@ -56,7 +61,7 @@ const Blog = () => {
 		window.scrollTo(0, 0);
 	};
 
-	const handleView = (blog: BlogEntry) => {
+	const handleView = (blog: Blog) => {
 		setSelectedBlog(blog);
 		setIsViewModalOpen(true);
 	};
@@ -64,20 +69,15 @@ const Blog = () => {
 	const handleDelete = () => {
 		if (!deletingBlog) return;
 
-		console.log("Deleted blog:", deletingBlog._id);
-
-		// TODO: call delete API here
-
-		setDeletingBlog(null);
-		setIsDeleteOpen(false);
+		deleteBlog(deletingBlog._id, {
+			onSuccess: () => {
+				setDeletingBlog(null);
+				setIsDeleteOpen(false);
+			},
+		});
 	};
 
-	const handleUpdate = (payload: UpdateBlogPayload) => {
-		console.log("Updated blog:", payload);
-		// TODO: call your update API here
-		// If new image: send as FormData with payload.image (File)
-		// If no new image: send payload.imageUrl to keep existing
-	};
+	if (isLoading) return <PageLoader />;
 
 	return (
 		<div className="bg-[#2F4F4D] -m-4 min-h-screen text-[#DBD6AC] font-cormorant overflow-x-hidden flex flex-col">
@@ -97,9 +97,14 @@ const Blog = () => {
 					<input
 						type="text"
 						placeholder="SEARCH ARTICLES..."
-						className="w-full h-full bg-transparent pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 uppercase text-xs tracking-tighter"
+						className="w-full h-full bg-transparent pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 text-xs tracking-tighter"
 						onChange={handleSearch}
 					/>
+					{isSearchLoading && debouncedSearch && (
+						<div className="absolute right-4">
+							<div className="w-3 h-3 border border-[#DBD6AC]/40 border-t-[#DBD6AC] rounded-full animate-spin" />
+						</div>
+					)}
 				</div>
 
 				<button
@@ -115,6 +120,12 @@ const Blog = () => {
 					</span>
 				</button>
 			</div>
+
+			{isSearchLoading && debouncedSearch.length > 0 && (
+				<div className="h-0.5 w-full bg-[#DBD6AC]/10 overflow-hidden">
+					<div className="h-full w-1/3 bg-[#DBD6AC] animate-[loading_1s_infinite]" />
+				</div>
+			)}
 
 			{/* --- ARTICLE GRID --- */}
 			<div className="p-4 flex-1">
@@ -135,7 +146,7 @@ const Blog = () => {
 								<div className="absolute top-4 left-4">
 									<span
 										className={`px-3 py-1 text-[9px] uppercase font-bold tracking-widest backdrop-blur-md border border-[#DBD6AC]/30 ${
-											blog.status === "Published"
+											blog.status === "PUBLISHED"
 												? "bg-[#2F4F4D]/80 text-[#DBD6AC]"
 												: "bg-zinc-800 text-zinc-400"
 										}`}
@@ -244,10 +255,6 @@ const Blog = () => {
 						setEditingBlog(null);
 					}}
 					post={editingBlog}
-					onUpdate={handleUpdate}
-					onDelete={(id) => {
-						console.log("Delete from update modal:", id);
-					}}
 				/>
 			)}
 

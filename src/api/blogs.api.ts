@@ -1,0 +1,116 @@
+import { api } from "@/lib/api";
+
+/* -------------------------------------------------------------------------- */
+/* TYPES                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export interface Blog {
+	_id: string;
+	title: string;
+	slug: string;
+	content: string;
+	image: string;
+	metaTitle: string;
+	metaDescription: string;
+	status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface Pagination {
+	page: number;
+	limit: number;
+	total: number;
+	totalPages: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* GET ALL BLOGS                                                              */
+/* -------------------------------------------------------------------------- */
+
+export interface GetAllBlogsResponse {
+	success: boolean;
+	message: string;
+	data: Blog[];
+	pagination: Pagination;
+}
+
+export const getAllBlogs = async (): Promise<GetAllBlogsResponse> => {
+	const response = await api.get("/blogs/get-all");
+	return response.data;
+};
+
+/* -------------------------------------------------------------------------- */
+/* SEARCH BLOGS BY TITLE                                                      */
+/* -------------------------------------------------------------------------- */
+
+export interface SearchBlogsResponse {
+	success: boolean;
+	message: string;
+	data: Blog[];
+}
+
+export const searchBlogsByTitle = async (
+	title: string,
+): Promise<SearchBlogsResponse> => {
+	const response = await api.get("/blogs/search/title", {
+		params: { title },
+	});
+	return response.data;
+};
+
+export type CreateBlogPayload = {
+	title: string;
+	content: string;
+	image: string;
+	metaTitle?: string;
+	metaDescription?: string;
+	status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+};
+
+export const createBlog = async (payload: CreateBlogPayload | FormData) => {
+	const { data } = await api.post("/blogs/create", payload, {
+		headers:
+			payload instanceof FormData
+				? { "Content-Type": "multipart/form-data" }
+				: undefined,
+	});
+	return data;
+};
+
+export type UpdateBlogPayload = {
+	title?: string;
+	content?: string;
+	image?: string | File;
+	metaTitle?: string;
+	metaDescription?: string;
+	status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+};
+
+export const updateBlog = async (id: string, payload: UpdateBlogPayload) => {
+	const hasFile = payload.image instanceof File;
+
+	if (hasFile) {
+		const formData = new FormData();
+
+		Object.entries(payload).forEach(([key, value]) => {
+			if (value !== undefined && value !== null) {
+				formData.append(key, value);
+			}
+		});
+
+		const { data } = await api.put(`/blogs/${id}`, formData, {
+			headers: { "Content-Type": "multipart/form-data" },
+		});
+
+		return data;
+	}
+
+	const { data } = await api.put(`/blogs/${id}`, payload);
+	return data;
+};
+
+export const deleteBlog = async (id: string) => {
+	const { data } = await api.delete(`/blogs/${id}`);
+	return data;
+};

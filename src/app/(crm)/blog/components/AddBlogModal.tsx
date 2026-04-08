@@ -22,12 +22,13 @@ import Image from "next/image";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useCreateBlog } from "@/queries/blogs.query";
 
 const blogSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	metaTitle: z.string().min(1, "Meta title is required"),
 	metaDescription: z.string().min(1, "Meta description is required"),
-	status: z.enum(["Draft", "Published", "Archived"]),
+	status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 	content: z
 		.string()
 		.min(1, "Content is required")
@@ -61,10 +62,12 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 			title: "",
 			metaTitle: "",
 			metaDescription: "",
-			status: "Draft",
+			status: "DRAFT",
 			content: "",
 		},
 	});
+
+	const { mutate: createBlog, isPending } = useCreateBlog();
 
 	const status = useWatch({ control, name: "status" });
 
@@ -113,8 +116,23 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 	};
 
 	const onSubmit = (data: BlogFormValues) => {
-		console.log("Blog payload:", data);
-		onClose();
+		const formData = new FormData();
+
+		formData.append("title", data.title);
+		formData.append("content", data.content);
+		formData.append("metaTitle", data.metaTitle);
+		formData.append("metaDescription", data.metaDescription);
+		formData.append("status", data.status);
+
+		if (data.image) {
+			formData.append("image", data.image);
+		}
+
+		createBlog(formData, {
+			onSuccess: () => {
+				handleClose();
+			},
+		});
 	};
 
 	if (!isOpen) return null;
@@ -132,9 +150,9 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 					<div className="flex items-center gap-3">
 						<div
 							className={`w-1.5 h-1.5 rounded-full ${
-								status === "Published"
+								status === "PUBLISHED"
 									? "bg-emerald-400 animate-pulse"
-									: status === "Archived"
+									: status === "ARCHIVED"
 										? "bg-amber-400/60"
 										: "bg-[#DBD6AC]/40"
 							}`}
@@ -145,11 +163,14 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 					</div>
 					<div className="flex items-center gap-3">
 						<button
-							onClick={handleSubmit(onSubmit)}
-							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-5 py-2 text-[9px] font-bold uppercase tracking-widest hover:bg-white transition-all active:scale-95 cursor-pointer"
+							onClick={() => handleSubmit(onSubmit)()}
+							disabled={isPending}
+							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-5 py-2 text-[9px] font-bold uppercase tracking-widest hover:bg-white transition-all active:scale-95 cursor-pointer disabled:opacity-50"
 						>
 							<Save size={12} />
-							<span className="hidden md:block">Save Post</span>
+							<span className="hidden md:block">
+								{isPending ? "Saving..." : "Save Post"}
+							</span>
 						</button>
 						<button
 							onClick={handleClose}
@@ -369,9 +390,9 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 									<div className="flex gap-2">
 										{(
 											[
-												"Draft",
-												"Published",
-												"Archived",
+												"DRAFT",
+												"PUBLISHED",
+												"ARCHIVED",
 											] as const
 										).map((s) => (
 											<button

@@ -3,10 +3,10 @@
 import { X, Calendar, Globe, FileText } from "lucide-react";
 import Image from "next/image";
 import { format } from "date-fns";
-import { BlogEntry } from "../data/MOCK_BLOGS";
+import { Blog } from "@/api/blogs.api";
 
 interface ViewBlogModalProps {
-	blog: BlogEntry | null;
+	blog: Blog | null;
 	isOpen: boolean;
 	onClose: () => void;
 }

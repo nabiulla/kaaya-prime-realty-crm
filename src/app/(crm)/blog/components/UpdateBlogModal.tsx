@@ -22,7 +22,8 @@ import Image from "next/image";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { BlogEntry } from "../data/MOCK_BLOGS";
+import { useUpdateBlog } from "@/queries/blogs.query";
+import { Blog } from "@/api/blogs.api";
 
 export interface UpdateBlogPayload {
 	_id: string;
@@ -30,7 +31,7 @@ export interface UpdateBlogPayload {
 	content: string;
 	metaTitle: string;
 	metaDescription: string;
-	status: "Draft" | "Published" | "Archived";
+	status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
 	image?: File | null;
 	imageUrl: string;
 }
@@ -39,7 +40,7 @@ const updateBlogSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	metaTitle: z.string().min(1, "Meta title is required"),
 	metaDescription: z.string().min(1, "Meta description is required"),
-	status: z.enum(["Draft", "Published", "Archived"]),
+	status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 	content: z
 		.string()
 		.min(1, "Content is required")
@@ -53,18 +54,17 @@ type UpdateBlogFormValues = z.infer<typeof updateBlogSchema>;
 interface UpdateBlogModalProps {
 	isOpen: boolean;
 	onClose: () => void;
-	post: BlogEntry;
-	onUpdate: (payload: UpdateBlogPayload) => void;
-	onDelete?: (id: string) => void;
+	post: Blog;
 }
 
 const UpdateBlogModal = ({
 	isOpen,
 	onClose,
 	post,
-	onUpdate,
 }: UpdateBlogModalProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
+
+	const { mutate: updateBlog, isPending } = useUpdateBlog();
 
 	const {
 		register,
@@ -126,17 +126,24 @@ const UpdateBlogModal = ({
 	};
 
 	const onSubmit = (data: UpdateBlogFormValues) => {
-		onUpdate({
-			_id: post._id,
-			title: data.title,
-			content: data.content,
-			metaTitle: data.metaTitle,
-			metaDescription: data.metaDescription,
-			status: data.status,
-			image: data.image,
-			imageUrl: data.imageUrl,
-		});
-		onClose();
+		updateBlog(
+			{
+				id: post._id,
+				payload: {
+					title: data.title,
+					content: data.content,
+					metaTitle: data.metaTitle,
+					metaDescription: data.metaDescription,
+					status: data.status,
+					image: data.image ?? data.imageUrl,
+				},
+			},
+			{
+				onSuccess: () => {
+					onClose();
+				},
+			},
+		);
 	};
 
 	if (!isOpen) return null;
@@ -154,9 +161,9 @@ const UpdateBlogModal = ({
 					<div className="flex items-center gap-3">
 						<div
 							className={`w-1.5 h-1.5 rounded-full ${
-								status === "Published"
+								status === "PUBLISHED"
 									? "bg-emerald-400 animate-pulse"
-									: status === "Archived"
+									: status === "ARCHIVED"
 										? "bg-amber-400/60"
 										: "bg-[#DBD6AC]/40"
 							}`}
@@ -168,11 +175,14 @@ const UpdateBlogModal = ({
 
 					<div className="flex items-center gap-3">
 						<button
-							onClick={handleSubmit(onSubmit)}
-							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-5 py-2 text-[9px] font-bold uppercase tracking-widest hover:bg-white transition-all active:scale-95 cursor-pointer"
+							onClick={() => handleSubmit(onSubmit)()}
+							disabled={isPending}
+							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-5 py-2 text-[9px] font-bold uppercase tracking-widest hover:bg-white transition-all active:scale-95 cursor-pointer disabled:opacity-50"
 						>
 							<Save size={12} />
-							<span className="hidden md:block">Update Post</span>
+							<span className="hidden md:block">
+								{isPending ? "Updating..." : "Update Post"}
+							</span>
 						</button>
 
 						<button
@@ -393,9 +403,9 @@ const UpdateBlogModal = ({
 									<div className="flex gap-2">
 										{(
 											[
-												"Draft",
-												"Published",
-												"Archived",
+												"DRAFT",
+												"PUBLISHED",
+												"ARCHIVED",
 											] as const
 										).map((s) => (
 											<button
