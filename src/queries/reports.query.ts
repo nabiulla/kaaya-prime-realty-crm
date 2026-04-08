@@ -11,6 +11,7 @@ export const useReports = (page: number, limit: number) => {
 	return useQuery({
 		queryKey: ["reports", page, limit],
 		queryFn: () => getReports(page, limit),
+		placeholderData: (prev) => prev,
 	});
 };
 
@@ -23,6 +24,7 @@ export const useSearchReports = (
 		queryKey: ["reports-search", title, page, limit],
 		queryFn: () => searchReports(title, page, limit),
 		enabled: !!title,
+		placeholderData: (prev) => prev,
 	});
 };
 

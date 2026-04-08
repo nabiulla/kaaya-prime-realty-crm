@@ -17,6 +17,7 @@ export const useBlogs = (page: number, limit: number) => {
 		queryKey: ["blogs", page, limit],
 		queryFn: () => getAllBlogs(page, limit),
 		select: (res) => res,
+		placeholderData: (prev) => prev,
 	});
 };
 
@@ -31,6 +32,7 @@ export const useSearchBlogs = (title: string, page: number, limit: number) => {
 		enabled: title.trim().length > 0,
 		staleTime: 1000 * 30,
 		select: (res) => res,
+		placeholderData: (prev) => prev,
 	});
 };
 

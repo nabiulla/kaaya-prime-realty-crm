@@ -16,6 +16,7 @@ export const useAreas = (page: number, limit: number) => {
 	return useQuery({
 		queryKey: ["areas", page, limit],
 		queryFn: () => getAllAreas(page, limit),
+		placeholderData: (prev) => prev,
 	});
 };
 
@@ -72,5 +73,6 @@ export const useSearchAreas = (name: string, page: number, limit: number) => {
 		queryKey: ["areas", "search", name, page, limit],
 		queryFn: () => searchAreasByName(name, page, limit),
 		enabled: name.trim().length > 0,
+		placeholderData: (prev) => prev,
 	});
 };

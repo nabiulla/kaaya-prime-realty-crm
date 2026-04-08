@@ -12,6 +12,7 @@ export const useLandingPages = (page: number, limit: number) => {
 	return useQuery({
 		queryKey: ["landing-pages", page, limit],
 		queryFn: () => getLandingPages(page, limit),
+		placeholderData: (prev) => prev,
 	});
 };
 
@@ -24,6 +25,7 @@ export const useSearchLandingPages = (
 		queryKey: ["landing-pages-search", title, page, limit],
 		queryFn: () => searchLandingPages(title, page, limit),
 		enabled: !!title,
+		placeholderData: (prev) => prev,
 	});
 };
 

@@ -11,6 +11,7 @@ export const useLeads = (page: number, limit: number) =>
 	useQuery({
 		queryKey: ["leads", page, limit],
 		queryFn: () => getLeads(page, limit),
+		placeholderData: (prev) => prev,
 	});
 
 /* -------------------------------------------------------------------------- */
@@ -37,4 +38,5 @@ export const useSearchLeads = (name: string, page: number, limit: number) =>
 		queryKey: ["leads-search", name, page, limit],
 		queryFn: () => searchLeadsByName(name, page, limit),
 		enabled: !!name,
+		placeholderData: (prev) => prev,
 	});

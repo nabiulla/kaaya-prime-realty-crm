@@ -104,4 +104,5 @@ export const useSearchOpportunities = (
 		queryKey: ["opportunities", "search", title, page, limit],
 		queryFn: () => searchOpportunitiesByTitle(title, page, limit),
 		enabled: title.trim().length > 0,
+		placeholderData: (prev) => prev,
 	});
