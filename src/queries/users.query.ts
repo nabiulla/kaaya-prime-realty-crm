@@ -26,12 +26,13 @@ export const useUsers = (page: number, limit: number) =>
 /* SEARCH USERS                                                               */
 /* -------------------------------------------------------------------------- */
 
-export const useSearchUsers = (name: string) =>
+export const useSearchUsers = (name: string, page: number, limit: number) =>
 	useQuery({
-		queryKey: ["users-search", name],
-		queryFn: () => searchUsersByName(name),
+		queryKey: ["users-search", name, page, limit],
+		queryFn: () => searchUsersByName(name, page, limit),
 		enabled: !!name,
 		staleTime: 1000 * 30,
+		placeholderData: (prev) => prev,
 	});
 
 /* -------------------------------------------------------------------------- */

@@ -46,12 +46,16 @@ const Users = () => {
 
 	const [debouncedSearch] = useDebounce(normalizedSearch, 300);
 
-	const { data: searchData, isLoading: isSearching } =
-		useSearchUsers(debouncedSearch);
+	const { data: searchData, isLoading: isSearching } = useSearchUsers(
+		debouncedSearch,
+		currentPage + 1,
+		itemsPerPage,
+	);
 
 	const users = debouncedSearch ? searchData?.data || [] : data?.data || [];
-
-	const pageCount = debouncedSearch ? 1 : data?.pagination?.totalPages || 0;
+	const pageCount = debouncedSearch
+		? searchData?.pagination?.totalPages || 0
+		: data?.pagination?.totalPages || 0;
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);

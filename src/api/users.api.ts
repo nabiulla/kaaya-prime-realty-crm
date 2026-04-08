@@ -52,15 +52,17 @@ export interface SearchUsersResponse {
 	success: boolean;
 	message: string;
 	data: User[];
+	pagination: Pagination;
 }
 
 export const searchUsersByName = async (
 	name: string,
+	page = 1,
+	limit = 10,
 ): Promise<SearchUsersResponse> => {
 	const { data } = await api.get<SearchUsersResponse>(
-		`/users/search/name?name=${encodeURIComponent(name)}`,
+		`/users/search/name?name=${encodeURIComponent(name)}&page=${page}&limit=${limit}`,
 	);
-
 	return data;
 };
 
