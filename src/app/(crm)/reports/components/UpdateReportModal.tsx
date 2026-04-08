@@ -13,14 +13,15 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
-import { Report } from "../data/MOCK_REPORTS";
+import { Report } from "@/api/reports.api";
+import { useUpdateReport } from "@/queries/reports.query";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z
 		.string()
 		.min(10, "Description must be at least 10 characters"),
-	status: z.enum(["Published", "Draft", "Archived"]),
+	status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 
 	image: z
 		.union([z.instanceof(File), z.string()])
@@ -57,6 +58,8 @@ const UpdateReportModal = ({
 	} = useForm<FormData>({
 		resolver: zodResolver(schema),
 	});
+
+	const { mutate: updateReportMutate, isPending } = useUpdateReport();
 
 	// Populate form when report data changes or modal opens
 	useEffect(() => {
@@ -100,13 +103,36 @@ const UpdateReportModal = ({
 	};
 
 	const onSubmit = (data: FormData) => {
-		console.log("Updating Report Asset:", data);
-		onClose();
+		const formData = new FormData();
+
+		formData.append("title", data.title);
+		formData.append("description", data.description);
+		formData.append("status", data.status);
+
+		if (data.image instanceof File) {
+			formData.append("image", data.image);
+		}
+
+		if (data.reportFile instanceof File) {
+			formData.append("fileUrl", data.reportFile);
+		}
+
+		updateReportMutate(
+			{
+				id: report._id,
+				payload: formData,
+			},
+			{
+				onSuccess: () => {
+					onClose();
+				},
+			},
+		);
 	};
 
 	if (!isOpen) return null;
 
-	const statusOptions = ["Draft", "Published", "Archived"] as const;
+	const statusOptions = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
 	return (
 		<div className="fixed inset-0 z-100 flex items-center justify-center p-4 md:p-8 bg-[#2F4F4D]/95 backdrop-blur-sm font-cormorant text-[#DBD6AC]">
@@ -264,9 +290,10 @@ const UpdateReportModal = ({
 
 					<button
 						type="submit"
-						className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-5 text-[11px] uppercase font-bold tracking-[0.6em] hover:bg-white transition-all duration-700 shadow-2xl cursor-pointer"
+						disabled={isPending}
+						className="w-full bg-[#DBD6AC] text-[#2F4F4D] py-5 text-[11px] uppercase font-bold tracking-[0.6em] hover:bg-white transition-all duration-700 shadow-2xl cursor-pointer disabled:opacity-50"
 					>
-						Save Changes
+						{isPending ? "Updating..." : "Save Changes"}
 					</button>
 				</form>
 			</div>

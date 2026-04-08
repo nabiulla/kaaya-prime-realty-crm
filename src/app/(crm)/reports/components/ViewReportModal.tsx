@@ -1,8 +1,8 @@
 "use client";
 
+import { Report } from "@/api/reports.api";
 import { X, FileText, Info, ExternalLink } from "lucide-react";
 import Image from "next/image";
-import { Report } from "../data/MOCK_REPORTS";
 
 interface ViewReportModalProps {
 	report: Report | null;
@@ -47,7 +47,7 @@ const ViewReportModal = ({ report, isOpen, onClose }: ViewReportModalProps) => {
 					<div className="absolute bottom-6 left-6">
 						<span
 							className={`px-3 py-1 text-[10px] uppercase font-sans font-bold border backdrop-blur-md ${
-								report.status === "Published"
+								report.status === "PUBLISHED"
 									? "border-emerald-500/50 text-emerald-400 bg-emerald-950/40"
 									: "border-[#DBD6AC]/40 text-[#DBD6AC] bg-black/40"
 							}`}

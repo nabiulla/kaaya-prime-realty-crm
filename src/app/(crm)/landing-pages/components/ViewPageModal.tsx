@@ -1,12 +1,12 @@
 "use client";
 
+import { Landing } from "@/api/landing.api";
 import { X, FileText, Globe, Layers } from "lucide-react";
-import { LandingPageData } from "../data/MOCK_LANDING_PAGES";
 
 interface ViewPageModalProps {
 	isOpen: boolean;
 	onClose: () => void;
-	page: LandingPageData | null;
+	page: Landing | null;
 }
 
 const ViewPageModal = ({ isOpen, onClose, page }: ViewPageModalProps) => {

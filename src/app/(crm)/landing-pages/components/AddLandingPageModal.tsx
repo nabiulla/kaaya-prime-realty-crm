@@ -17,9 +17,14 @@ import {
 	Link,
 	FileText,
 } from "lucide-react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import {
+	useCreateLandingPage,
+	useOpportunityOptions,
+} from "@/queries/landing.query";
+import CustomSelect from "@/components/ui/CustomSelect";
 
 // ─── Schema ────────────────────────────────────────────────────────────────────
 
@@ -36,8 +41,9 @@ const landingPageSchema = z.object({
 		.string()
 		.min(1, "Content is required")
 		.refine((val) => val !== "<p></p>", { message: "Content is required" }),
-	formType: z.enum(["Contact", "Consultation", "Download", "None"]),
-	status: z.enum(["Published", "Draft", "Disabled"]),
+	formType: z.enum(["CONTACT", "CONSULTATION", "DOWNLOAD", "NONE"]),
+	status: z.enum(["PUBLISHED", "DRAFT", "DISABLED"]),
+	opportunityId: z.string().optional(),
 });
 
 type LandingPageFormValues = z.infer<typeof landingPageSchema>;
@@ -65,10 +71,17 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 			title: "",
 			slug: "",
 			content: "",
-			formType: "None",
-			status: "Draft",
+			formType: "NONE",
+			status: "DRAFT",
+			opportunityId: "",
 		},
 	});
+
+	const { data: opportunities, isLoading } = useOpportunityOptions(isOpen);
+	const { mutate: createLandingPageMutate, isPending } =
+		useCreateLandingPage();
+
+	const opportunityTitles = opportunities?.map((op) => op.title) || [];
 
 	const status = useWatch({ control, name: "status" });
 	const formType = useWatch({ control, name: "formType" });
@@ -121,8 +134,21 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 	};
 
 	const onSubmit = (data: LandingPageFormValues) => {
-		console.log("Landing page payload:", data);
-		onClose();
+		createLandingPageMutate(
+			{
+				title: data.title,
+				content: data.content,
+				slug: data.slug,
+				formType: data.formType,
+				status: data.status,
+				opportunity: data.opportunityId || undefined,
+			},
+			{
+				onSuccess: () => {
+					handleClose();
+				},
+			},
+		);
 	};
 
 	if (!isOpen) return null;
@@ -140,9 +166,9 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 					<div className="flex items-center gap-3">
 						<div
 							className={`w-1.5 h-1.5 rounded-full ${
-								status === "Published"
+								status === "PUBLISHED"
 									? "bg-emerald-400 animate-pulse"
-									: status === "Disabled"
+									: status === "DISABLED"
 										? "bg-red-400/60"
 										: "bg-[#DBD6AC]/40"
 							}`}
@@ -154,10 +180,13 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 					<div className="flex items-center gap-3">
 						<button
 							onClick={handleSubmit(onSubmit)}
-							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-5 py-2 text-[9px] font-bold uppercase tracking-widest hover:bg-white transition-all active:scale-95 cursor-pointer"
+							disabled={isPending}
+							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-5 py-2 text-[9px] font-bold uppercase tracking-widest hover:bg-white transition-all active:scale-95 cursor-pointer disabled:opacity-50"
 						>
 							<Save size={12} />
-							<span className="hidden md:block">Save Page</span>
+							<span className="hidden md:block">
+								{isPending ? "Saving..." : "Save Page"}
+							</span>
 						</button>
 						<button
 							onClick={handleClose}
@@ -346,6 +375,43 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 							</div>
 
 							<div className="grid grid-cols-1 gap-10">
+								{/* Linked Opportunity */}
+								<div className="space-y-4">
+									<Controller
+										control={control}
+										name="opportunityId"
+										render={({ field }) => (
+											<CustomSelect
+												label="Linked Opportunity"
+												value={
+													opportunities?.find(
+														(op) =>
+															op._id ===
+															field.value,
+													)?.title
+												}
+												onChange={(selectedTitle) => {
+													const selected =
+														opportunities?.find(
+															(op) =>
+																op.title ===
+																selectedTitle,
+														);
+													field.onChange(
+														selected?._id || "",
+													);
+												}}
+												options={opportunityTitles}
+												placeholder={
+													isLoading
+														? "Loading opportunities..."
+														: "Select opportunity"
+												}
+											/>
+										)}
+									/>
+								</div>
+
 								{/* Visibility Status */}
 								<div className="space-y-4">
 									<label className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-[#DBD6AC]/40 font-bold">
@@ -354,9 +420,9 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 									<div className="flex gap-2">
 										{(
 											[
-												"Draft",
-												"Published",
-												"Disabled",
+												"DRAFT",
+												"PUBLISHED",
+												"DISABLED",
 											] as const
 										).map((s) => (
 											<button
@@ -385,10 +451,10 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 									<div className="grid grid-cols-2 md:grid-cols-4 gap-2">
 										{(
 											[
-												"None",
-												"Contact",
-												"Consultation",
-												"Download",
+												"NONE",
+												"CONTACT",
+												"CONSULTATION",
+												"DOWNLOAD",
 											] as const
 										).map((f) => (
 											<button
@@ -408,13 +474,13 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 										))}
 									</div>
 									{/* Contextual hint */}
-									{formType !== "None" && (
+									{formType !== "NONE" && (
 										<p className="text-[9px] text-[#DBD6AC]/30 uppercase tracking-widest">
-											{formType === "Contact" &&
+											{formType === "CONTACT" &&
 												"A contact form will be appended to this page."}
-											{formType === "Consultation" &&
+											{formType === "CONSULTATION" &&
 												"A booking / scheduling form will be appended to this page."}
-											{formType === "Download" &&
+											{formType === "DOWNLOAD" &&
 												"A gated download form will be appended to this page."}
 										</p>
 									)}

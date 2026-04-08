@@ -15,7 +15,13 @@ import {
 	MoreVertical,
 } from "lucide-react";
 import ReactPaginate from "react-paginate";
-import { MOCK_LANDING_PAGES, LandingPageData } from "./data/MOCK_LANDING_PAGES";
+import { Landing } from "@/api/landing.api";
+import {
+	useDeleteLandingPage,
+	useLandingPages,
+	useSearchLandingPages,
+} from "@/queries/landing.query";
+import { useDebounce } from "use-debounce";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import ViewPageModal from "./components/ViewPageModal";
 import AddLandingPageModal from "./components/AddLandingPageModal";
@@ -30,6 +36,7 @@ import {
 	FloatingPortal,
 } from "@floating-ui/react";
 import UpdateLandingPageModal from "./components/UpdateLandingPageModal";
+import PageLoader from "@/components/PageLoader";
 
 function ActionMenu({
 	open,
@@ -86,14 +93,10 @@ const LandingPage = () => {
 	const [search, setSearch] = useState("");
 	const [isViewOpen, setIsViewOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-	const [selectedPage, setSelectedPage] = useState<LandingPageData | null>(
-		null,
-	);
+	const [selectedPage, setSelectedPage] = useState<Landing | null>(null);
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const [isEditOpen, setIsEditOpen] = useState(false);
-	const [editingPage, setEditingPage] = useState<LandingPageData | null>(
-		null,
-	);
+	const [editingPage, setEditingPage] = useState<Landing | null>(null);
 	const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 	const [currentPage, setCurrentPage] = useState(0);
 	const [itemsPerPage, setItemsPerPage] = useState(6);
@@ -116,43 +119,53 @@ const LandingPage = () => {
 		return () => window.removeEventListener("resize", updateItems);
 	}, []);
 
-	const filtered = MOCK_LANDING_PAGES.filter(
-		(p) =>
-			p.title.toLowerCase().includes(search.toLowerCase()) ||
-			p.slug.toLowerCase().includes(search.toLowerCase()),
-	);
+	const [debouncedSearch] = useDebounce(search, 500);
+	const page = currentPage + 1;
 
-	const pageCount = Math.ceil(filtered.length / itemsPerPage);
-	const currentItems = filtered.slice(
-		currentPage * itemsPerPage,
-		(currentPage + 1) * itemsPerPage,
-	);
+	const { data, isLoading } = useLandingPages(page, itemsPerPage);
+	const { mutate: deleteLanding } = useDeleteLandingPage();
+
+	const { data: searchData, isFetching: isSearchLoading } =
+		useSearchLandingPages(debouncedSearch, page, itemsPerPage);
+
+	const pages = debouncedSearch.trim()
+		? (searchData?.pages ?? [])
+		: (data?.pages ?? []);
+
+	const pagination = debouncedSearch.trim()
+		? searchData?.pagination
+		: data?.pagination;
+
+	const pageCount = pagination?.totalPages ?? 0;
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);
 	};
 
-	const handleViewClick = (page: LandingPageData) => {
+	const handleViewClick = (page: Landing) => {
 		setSelectedPage(page);
 		setIsViewOpen(true);
 	};
 
-	const handleEditClick = (page: LandingPageData) => {
+	const handleEditClick = (page: Landing) => {
 		setEditingPage(page);
 		setIsEditOpen(true);
 	};
 
-	const handleDeleteClick = (page: LandingPageData) => {
+	const handleDeleteClick = (page: Landing) => {
 		setSelectedPage(page);
 		setIsDeleteOpen(true);
 	};
 
 	const handleConfirmDelete = () => {
-		console.log("Delete:", selectedPage);
-		// TODO: API call or delete logic here
+		if (!selectedPage?._id) return;
 
-		setIsDeleteOpen(false);
-		setSelectedPage(null);
+		deleteLanding(selectedPage._id, {
+			onSuccess: () => {
+				setIsDeleteOpen(false);
+				setSelectedPage(null);
+			},
+		});
 	};
 
 	const getStatusStyles = (status: string) => {
@@ -165,6 +178,8 @@ const LandingPage = () => {
 				return "border-red-500/50 text-red-400 bg-red-500/5";
 		}
 	};
+
+	if (isLoading && !debouncedSearch) return <PageLoader />;
 
 	return (
 		<div className="bg-[#2F4F4D] -m-4 min-h-screen text-[#DBD6AC] font-cormorant flex flex-col overflow-hidden">
@@ -200,13 +215,18 @@ const LandingPage = () => {
 					/>
 					<input
 						type="text"
-						placeholder="SEARCH BY TITLE OR SLUG..."
-						className="w-full h-full bg-transparent pl-16 pr-6 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 uppercase text-[10px] md:text-xs tracking-[0.2em] focus:bg-[#DBD6AC]/5"
+						placeholder="SEARCH BY TITLE..."
+						className="w-full h-full bg-transparent pl-16 pr-6 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 text-[10px] md:text-xs tracking-[0.2em] focus:bg-[#DBD6AC]/5"
 						onChange={(e) => {
 							setSearch(e.target.value);
 							setCurrentPage(0);
 						}}
 					/>
+					{isSearchLoading && debouncedSearch && (
+						<div className="absolute right-4">
+							<div className="w-3 h-3 border border-[#DBD6AC]/40 border-t-[#DBD6AC] rounded-full animate-spin" />
+						</div>
+					)}
 				</div>
 				<style jsx>{`
 					@media (max-width: 767px) {
@@ -227,10 +247,16 @@ const LandingPage = () => {
 				`}</style>
 			</div>
 
+			{isSearchLoading && debouncedSearch.length > 0 && (
+				<div className="h-0.5 w-full bg-[#DBD6AC]/10 overflow-hidden">
+					<div className="h-full w-1/3 bg-[#DBD6AC] animate-[loading_1s_infinite]" />
+				</div>
+			)}
+
 			<div className="p-4 flex-1 overflow-y-auto">
 				{/* --- MOBILE LAYOUT: CARDS --- */}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden">
-					{currentItems.map((page) => (
+					{pages.map((page: Landing) => (
 						<div
 							key={page._id}
 							className="bg-[#DBD6AC]/5 border border-[#DBD6AC]/10 p-5 group transition-all duration-300 hover:border-[#DBD6AC]/30"
@@ -264,7 +290,7 @@ const LandingPage = () => {
 											className="shrink-0"
 										/>
 										<span className="truncate">
-											/{page.slug}
+											{page.slug}
 										</span>
 									</div>
 								</div>
@@ -334,7 +360,7 @@ const LandingPage = () => {
 								</tr>
 							</thead>
 							<tbody>
-								{currentItems.map((page) => (
+								{pages.map((page: Landing) => (
 									<tr
 										key={page._id}
 										className="bg-[#DBD6AC]/5 border border-[#DBD6AC]/10 hover:bg-[#DBD6AC]/10 transition-all duration-300 group"
@@ -526,7 +552,19 @@ const LandingPage = () => {
 					setIsEditOpen(false);
 					setEditingPage(null);
 				}}
-				data={editingPage}
+				data={
+					editingPage
+						? {
+								id: editingPage._id,
+								title: editingPage.title,
+								slug: editingPage.slug,
+								content: editingPage.content,
+								formType: editingPage.formType,
+								status: editingPage.status,
+								opportunity: editingPage.opportunity,
+							}
+						: null
+				}
 			/>
 
 			<AddLandingPageModal

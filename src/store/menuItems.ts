@@ -5,7 +5,7 @@ import {
 	Building2,
 	MapPin,
 	Target,
-	Settings,
+	// Settings,
 	Mail,
 	Users,
 } from "lucide-react";
@@ -19,5 +19,5 @@ export const CRM_MENU_ITEMS = [
 	{ name: "Reports", icon: BarChart3, href: "/reports" },
 	{ name: "Landing Pages", icon: Target, href: "/landing-pages" },
 	{ name: "Users", icon: Users, href: "/users" },
-	{ name: "Settings", icon: Settings, href: "/settings" },
+	// { name: "Settings", icon: Settings, href: "/settings" },
 ];

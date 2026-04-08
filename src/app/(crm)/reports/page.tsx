@@ -12,11 +12,18 @@ import {
 } from "lucide-react";
 import ReactPaginate from "react-paginate";
 import Image from "next/image";
-import { MOCK_REPORTS, Report } from "./data/MOCK_REPORTS";
+import {
+	useDeleteReport,
+	useReports,
+	useSearchReports,
+} from "@/queries/reports.query";
+import { useDebounce } from "use-debounce";
+import PageLoader from "@/components/PageLoader";
 import ViewReportModal from "./components/ViewReportModal";
 import AddReportModal from "./components/AddReportModal";
 import UpdateReportModal from "./components/UpdateReportModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
+import { Report } from "@/api/reports.api";
 
 const Reports = () => {
 	const [search, setSearch] = useState("");
@@ -30,19 +37,28 @@ const Reports = () => {
 	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
 
-	// Filter logic
-	const filtered = MOCK_REPORTS.filter(
-		(report) =>
-			report.title.toLowerCase().includes(search.toLowerCase()) ||
-			report.status.toLowerCase().includes(search.toLowerCase()),
+	const [debouncedSearch] = useDebounce(search, 500);
+
+	const page = currentPage + 1;
+
+	const { data, isLoading } = useReports(page, itemsPerPage);
+	const { mutate: deleteReportMutate, isPending } = useDeleteReport();
+
+	const { data: searchData, isFetching: isSearchLoading } = useSearchReports(
+		debouncedSearch,
+		page,
+		itemsPerPage,
 	);
 
-	// Pagination logic
-	const pageCount = Math.ceil(filtered.length / itemsPerPage);
-	const currentItems = filtered.slice(
-		currentPage * itemsPerPage,
-		(currentPage + 1) * itemsPerPage,
-	);
+	const reports = debouncedSearch.trim()
+		? (searchData?.reports ?? [])
+		: (data?.reports ?? []);
+
+	const pagination = debouncedSearch.trim()
+		? searchData?.pagination
+		: data?.pagination;
+
+	const pageCount = pagination?.totalPages ?? 0;
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);
@@ -65,11 +81,17 @@ const Reports = () => {
 	};
 
 	const confirmDelete = () => {
-		console.log("Deleting report with ID:", reportToDelete?._id);
-		// Add your API call here
-		setIsDeleteModalOpen(false);
-		setReportToDelete(null);
+		if (!reportToDelete?._id) return;
+
+		deleteReportMutate(reportToDelete._id, {
+			onSuccess: () => {
+				setIsDeleteModalOpen(false);
+				setReportToDelete(null);
+			},
+		});
 	};
+
+	if (isLoading && !debouncedSearch) return <PageLoader />;
 
 	return (
 		<div className="bg-[#2F4F4D] -m-4 min-h-screen text-[#DBD6AC] font-cormorant overflow-x-hidden flex flex-col">
@@ -89,12 +111,17 @@ const Reports = () => {
 					<input
 						type="text"
 						placeholder="SEARCH REPORTS..."
-						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 uppercase text-[10px] md:text-xs tracking-tighter"
+						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 text-[10px] md:text-xs tracking-tighter"
 						onChange={(e) => {
 							setSearch(e.target.value);
 							setCurrentPage(0);
 						}}
 					/>
+					{isSearchLoading && debouncedSearch && (
+						<div className="absolute right-4">
+							<div className="w-3 h-3 border border-[#DBD6AC]/40 border-t-[#DBD6AC] rounded-full animate-spin" />
+						</div>
+					)}
 				</div>
 
 				<button
@@ -111,10 +138,16 @@ const Reports = () => {
 				</button>
 			</div>
 
+			{isSearchLoading && debouncedSearch.length > 0 && (
+				<div className="h-0.5 w-full bg-[#DBD6AC]/10 overflow-hidden">
+					<div className="h-full w-1/3 bg-[#DBD6AC] animate-[loading_1s_infinite]" />
+				</div>
+			)}
+
 			{/* --- GRID --- */}
 			<div className="p-4 flex-1">
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-					{currentItems.map((report) => (
+					{reports.map((report: Report) => (
 						<div
 							key={report._id}
 							className="group relative border border-[#DBD6AC]/10 bg-[#DBD6AC]/5 flex flex-col overflow-hidden"
@@ -132,7 +165,7 @@ const Reports = () => {
 								<div className="absolute top-4 right-4">
 									<span
 										className={`px-3 py-1 text-[10px] uppercase font-sans font-bold border backdrop-blur-sm ${
-											report.status === "Published"
+											report.status === "PUBLISHED"
 												? "border-emerald-500/50 text-emerald-400 bg-emerald-950/40"
 												: "border-[#DBD6AC]/40 text-[#DBD6AC] bg-black/40"
 										}`}
