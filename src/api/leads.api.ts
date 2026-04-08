@@ -70,14 +70,17 @@ export interface SearchLeadResponse {
 	success: boolean;
 	message: string;
 	data: Lead[];
+	pagination: Pagination;
 }
 
 export const searchLeadsByName = async (
 	name: string,
+	page: number,
+	limit: number,
 ): Promise<SearchLeadResponse> => {
-	const { data } = await api.get<SearchLeadResponse>(
-		`/lead/search/name?name=${encodeURIComponent(name)}`,
-	);
+	const { data } = await api.get<SearchLeadResponse>(`/lead/search/name`, {
+		params: { name, page, limit },
+	});
 
 	return data;
 };

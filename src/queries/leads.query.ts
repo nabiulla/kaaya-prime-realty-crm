@@ -32,9 +32,9 @@ export const useDeleteLead = () => {
 /* SEARCH LEADS                                                               */
 /* -------------------------------------------------------------------------- */
 
-export const useSearchLeads = (name: string) =>
+export const useSearchLeads = (name: string, page: number, limit: number) =>
 	useQuery({
-		queryKey: ["leads-search", name],
-		queryFn: () => searchLeadsByName(name),
+		queryKey: ["leads-search", name, page, limit],
+		queryFn: () => searchLeadsByName(name, page, limit),
 		enabled: !!name,
 	});

@@ -25,8 +25,11 @@ const Leads = () => {
 
 	const [debouncedSearch] = useDebounce(normalizedSearch, 300);
 
-	const { data: searchData, isFetching: isSearching } =
-		useSearchLeads(debouncedSearch);
+	const { data: searchData, isFetching: isSearching } = useSearchLeads(
+		debouncedSearch,
+		currentPage + 1,
+		leadsPerPage,
+	);
 
 	const deleteLeadMutation = useDeleteLead();
 
@@ -39,7 +42,9 @@ const Leads = () => {
 	const currentLeads = leads;
 
 	const pageCount =
-		debouncedSearch.length > 0 ? 1 : (data?.pagination?.totalPages ?? 0);
+		debouncedSearch.length > 0
+			? (searchData?.pagination?.totalPages ?? 0)
+			: (data?.pagination?.totalPages ?? 0);
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);
