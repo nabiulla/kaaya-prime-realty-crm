@@ -95,9 +95,13 @@ export const useDeleteOpportunity = () => {
 /* SEARCH OPPORTUNITY                                                    */
 /* -------------------------------------------------------------------------- */
 
-export const useSearchOpportunities = (title: string) =>
+export const useSearchOpportunities = (
+	title: string,
+	page: number,
+	limit: number,
+) =>
 	useQuery({
-		queryKey: ["opportunities", "search", title],
-		queryFn: () => searchOpportunitiesByTitle(title),
+		queryKey: ["opportunities", "search", title, page, limit],
+		queryFn: () => searchOpportunitiesByTitle(title, page, limit),
 		enabled: title.trim().length > 0,
 	});

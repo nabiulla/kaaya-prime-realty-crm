@@ -163,15 +163,19 @@ export interface SearchOpportunitiesResponse {
 	success: boolean;
 	message: string;
 	data: Opportunity[];
+	pagination: Pagination;
 }
 
-export const searchOpportunitiesByTitle = async (title: string) => {
+export const searchOpportunitiesByTitle = async (
+	title: string,
+	page: number,
+	limit: number,
+): Promise<SearchOpportunitiesResponse> => {
 	const { data } = await api.get<SearchOpportunitiesResponse>(
 		`/opportunities/search/title`,
 		{
-			params: { title },
+			params: { title, page, limit },
 		},
 	);
-
 	return data;
 };

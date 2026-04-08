@@ -48,16 +48,17 @@ const Opportunities = () => {
 	const [debouncedSearch] = useDebounce(search, 500);
 
 	const { data: searchData, isLoading: isSearchLoading } =
-		useSearchOpportunities(debouncedSearch);
+		useSearchOpportunities(debouncedSearch, currentPage + 1, itemsPerPage);
 
 	const opportunities =
 		debouncedSearch.trim().length > 0
 			? searchData?.data || []
 			: data?.data || [];
+
 	const pageCount =
 		debouncedSearch.trim().length > 0
-			? 1
-			: data?.pagination?.totalPages || 0;
+			? (searchData?.pagination?.totalPages ?? 0)
+			: (data?.pagination?.totalPages ?? 0);
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
 		setCurrentPage(selected);
@@ -202,11 +203,12 @@ const Opportunities = () => {
 								</div>
 							</div>
 						))
-					) : debouncedSearch.trim().length > 0 && !isSearchLoading ? (
+					) : debouncedSearch.trim().length > 0 &&
+					  !isSearchLoading ? (
 						<div className="col-span-full text-center text-[#DBD6AC]/60 text-sm uppercase tracking-widest py-12">
 							No results found
 						</div>
-					): null}
+					) : null}
 				</div>
 			</div>
 
