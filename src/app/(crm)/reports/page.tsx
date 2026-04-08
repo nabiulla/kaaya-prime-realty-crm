@@ -42,7 +42,7 @@ const Reports = () => {
 	const page = currentPage + 1;
 
 	const { data, isLoading } = useReports(page, itemsPerPage);
-	const { mutate: deleteReportMutate, isPending } = useDeleteReport();
+	const { mutate: deleteReportMutate } = useDeleteReport();
 
 	const { data: searchData, isFetching: isSearchLoading } = useSearchReports(
 		debouncedSearch,
@@ -214,25 +214,23 @@ const Reports = () => {
 			</div>
 
 			{/* --- PAGINATION --- */}
-			{pageCount > 1 && (
-				<div className="border-t border-[#DBD6AC]/20 py-8 bg-[#2F4F4D]">
-					<ReactPaginate
-						previousLabel={<ChevronLeft size={18} />}
-						nextLabel={<ChevronRight size={18} />}
-						breakLabel="..."
-						pageCount={pageCount}
-						forcePage={currentPage}
-						onPageChange={handlePageClick}
-						containerClassName="flex items-center justify-center gap-2"
-						pageClassName="border border-[#DBD6AC]/20 hover:bg-[#DBD6AC]/10 transition-colors cursor-pointer"
-						pageLinkClassName="px-4 py-2 block text-xs tracking-widest cursor-pointer"
-						activeClassName="bg-[#DBD6AC] !text-[#2F4F4D] font-bold border-transparent cursor-default"
-						previousClassName="p-2 border border-[#DBD6AC]/20 hover:bg-[#DBD6AC]/10 cursor-pointer"
-						nextClassName="p-2 border border-[#DBD6AC]/20 hover:bg-[#DBD6AC]/10 cursor-pointer"
-						disabledClassName="opacity-20 !cursor-not-allowed"
-					/>
-				</div>
-			)}
+			<div className="border-t border-[#DBD6AC]/20 py-8 bg-[#2F4F4D]">
+				<ReactPaginate
+					previousLabel={<ChevronLeft size={18} />}
+					nextLabel={<ChevronRight size={18} />}
+					breakLabel="..."
+					pageCount={pageCount}
+					forcePage={currentPage}
+					onPageChange={handlePageClick}
+					containerClassName="flex items-center justify-center gap-2"
+					pageClassName="border border-[#DBD6AC]/20 hover:bg-[#DBD6AC]/10 transition-colors cursor-pointer"
+					pageLinkClassName="px-4 py-2 block text-xs tracking-widest cursor-pointer"
+					activeClassName="bg-[#DBD6AC] !text-[#2F4F4D] font-bold border-transparent cursor-default"
+					previousClassName="p-2 border border-[#DBD6AC]/20 hover:bg-[#DBD6AC]/10 cursor-pointer"
+					nextClassName="p-2 border border-[#DBD6AC]/20 hover:bg-[#DBD6AC]/10 cursor-pointer"
+					disabledClassName="opacity-20 !cursor-not-allowed"
+				/>
+			</div>
 
 			{editingReport && (
 				<UpdateReportModal
