@@ -27,8 +27,13 @@ export interface GetAllAreasResponse {
 	pagination: Pagination;
 }
 
-export const getAllAreas = async (): Promise<GetAllAreasResponse> => {
-	const response = await api.get("/areas/get-all");
+export const getAllAreas = async (
+	page: number,
+	limit: number,
+): Promise<GetAllAreasResponse> => {
+	const response = await api.get("/areas/get-all", {
+		params: { page, limit },
+	});
 	return response.data;
 };
 
@@ -120,14 +125,17 @@ export interface SearchAreasResponse {
 	success: boolean;
 	message: string;
 	data: Area[];
+	pagination: Pagination;
 }
 
 // --- API function ---
 export const searchAreasByName = async (
 	name: string,
+	page: number,
+	limit: number,
 ): Promise<SearchAreasResponse> => {
 	const response = await api.get(`/areas/search/name`, {
-		params: { name },
+		params: { name, page, limit },
 	});
 	return response.data;
 };

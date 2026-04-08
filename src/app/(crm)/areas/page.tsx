@@ -31,31 +31,32 @@ const Areas = () => {
 	const [areaToEdit, setAreaToEdit] = useState<Area | null>(null);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [areaToDelete, setAreaToDelete] = useState<Area | null>(null);
-	const [currentPage, setCurrentPage] = useState(0);
 	const itemsPerPage = 6;
+	const [currentPage, setCurrentPage] = useState(1);
 
 	const [debouncedSearch] = useDebounce(search, 500);
 
-	const { data: areasData, isLoading } = useAreas();
+	const { data: areasData, isLoading } = useAreas(currentPage, itemsPerPage);
 	const { mutate: deleteAreaMutate } = useDeleteArea();
-	const areas = areasData?.data || [];
 
-	const { data: searchData, isLoading: isSearchLoading } =
-		useSearchAreas(debouncedSearch);
+	const { data: searchData, isLoading: isSearchLoading } = useSearchAreas(
+		debouncedSearch,
+		currentPage,
+		itemsPerPage,
+	);
 
-	const areasToShow =
+	const areas =
 		debouncedSearch.trim().length > 0
 			? searchData?.data || []
 			: areasData?.data || [];
 
-	const pageCount = Math.ceil(areasToShow.length / itemsPerPage);
-	const currentItems = areasToShow.slice(
-		currentPage * itemsPerPage,
-		(currentPage + 1) * itemsPerPage,
-	);
+	const pageCount =
+		debouncedSearch.trim().length > 0
+			? searchData?.pagination?.totalPages || 0
+			: areasData?.pagination?.totalPages || 0;
 
 	const handlePageClick = ({ selected }: { selected: number }) => {
-		setCurrentPage(selected);
+		setCurrentPage(selected + 1);
 		window.scrollTo(0, 0);
 	};
 
@@ -126,7 +127,7 @@ const Areas = () => {
 						className="w-full h-full bg-transparent pl-12 md:pl-14 outline-none text-[#DBD6AC] placeholder:text-[#DBD6AC]/30 text-[10px] md:text-xs tracking-tighter"
 						onChange={(e) => {
 							setSearch(e.target.value);
-							setCurrentPage(0);
+							setCurrentPage(1);
 						}}
 					/>
 					{isSearchLoading && debouncedSearch && (
@@ -159,7 +160,7 @@ const Areas = () => {
 			{/* --- GRID --- */}
 			<div className="p-4 flex-1">
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-					{currentItems.map((area) => (
+					{areas.map((area) => (
 						<div
 							key={area._id}
 							className="group relative border border-[#DBD6AC]/10 bg-[#DBD6AC]/5 flex flex-col overflow-hidden"
@@ -232,7 +233,7 @@ const Areas = () => {
 					nextLabel={<ChevronRight size={18} />}
 					breakLabel="..."
 					pageCount={pageCount}
-					forcePage={currentPage}
+					forcePage={currentPage - 1}
 					marginPagesDisplayed={1}
 					pageRangeDisplayed={2}
 					onPageChange={handlePageClick}

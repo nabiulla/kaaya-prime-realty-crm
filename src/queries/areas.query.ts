@@ -12,10 +12,10 @@ import {
 	UpdateAreaResponse,
 } from "@/api/areas.api";
 
-export const useAreas = () => {
+export const useAreas = (page: number, limit: number) => {
 	return useQuery({
-		queryKey: ["areas"],
-		queryFn: getAllAreas,
+		queryKey: ["areas", page, limit],
+		queryFn: () => getAllAreas(page, limit),
 	});
 };
 
@@ -67,10 +67,10 @@ export const useDeleteArea = () => {
 	});
 };
 
-export const useSearchAreas = (name: string) => {
+export const useSearchAreas = (name: string, page: number, limit: number) => {
 	return useQuery({
-		queryKey: ["areas", "search", name],
-		queryFn: () => searchAreasByName(name),
+		queryKey: ["areas", "search", name, page, limit],
+		queryFn: () => searchAreasByName(name, page, limit),
 		enabled: name.trim().length > 0,
 	});
 };
