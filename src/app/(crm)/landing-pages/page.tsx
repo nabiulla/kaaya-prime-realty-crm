@@ -99,12 +99,13 @@ const LandingPage = () => {
 	const [editingPage, setEditingPage] = useState<Landing | null>(null);
 	const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 	const [currentPage, setCurrentPage] = useState(0);
-	const [itemsPerPage, setItemsPerPage] = useState(6);
+	const [itemsPerPage, setItemsPerPage] = useState(() =>
+		typeof window !== "undefined" && window.innerWidth >= 1024 ? 7 : 8,
+	);
 
 	useEffect(() => {
 		const updateItems = () => {
 			const newItems = window.innerWidth >= 1024 ? 7 : 8;
-
 			setItemsPerPage((prev) => {
 				if (prev !== newItems) {
 					setCurrentPage(0);
@@ -114,7 +115,6 @@ const LandingPage = () => {
 			});
 		};
 
-		updateItems();
 		window.addEventListener("resize", updateItems);
 		return () => window.removeEventListener("resize", updateItems);
 	}, []);
