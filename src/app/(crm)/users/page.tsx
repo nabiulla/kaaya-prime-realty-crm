@@ -21,6 +21,7 @@ import EditUserModal from "./components/EditUserModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import PageLoader from "@/components/PageLoader";
 import { useDebounce } from "use-debounce";
+import { toast } from "sonner";
 
 type SelectedUser = {
 	id: string;
@@ -95,8 +96,16 @@ const Users = () => {
 	const confirmDelete = () => {
 		if (!selectedUser) return;
 
-		deleteUser(selectedUser.id);
-		setIsDeleteOpen(false);
+		deleteUser(selectedUser.id, {
+			onSuccess: () => {
+				toast.success("User deleted successfully");
+				setIsDeleteOpen(false);
+				setSelectedUser(null);
+			},
+			onError: () => {
+				toast.error("Failed to delete user");
+			},
+		});
 	};
 
 	// Helper for role-based styling
