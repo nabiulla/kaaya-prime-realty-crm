@@ -17,7 +17,7 @@ const Leads = () => {
 	const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
 	const [currentPage, setCurrentPage] = useState(0);
 
-	const leadsPerPage = 2;
+	const leadsPerPage = 5;
 
 	const { data, isLoading } = useLeads(currentPage + 1, leadsPerPage);
 
