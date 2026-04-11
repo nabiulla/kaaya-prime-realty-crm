@@ -37,6 +37,7 @@ import {
 } from "@floating-ui/react";
 import UpdateLandingPageModal from "./components/UpdateLandingPageModal";
 import PageLoader from "@/components/PageLoader";
+import { toast } from "sonner";
 
 function ActionMenu({
 	open,
@@ -162,8 +163,12 @@ const LandingPage = () => {
 
 		deleteLanding(selectedPage._id, {
 			onSuccess: () => {
+				toast.success("Page deleted successfully");
 				setIsDeleteOpen(false);
 				setSelectedPage(null);
+			},
+			onError: () => {
+				toast.error("Failed to delete page");
 			},
 		});
 	};

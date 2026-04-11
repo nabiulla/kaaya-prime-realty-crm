@@ -22,6 +22,7 @@ import UpdateBlogModal from "./components/UpdateBlogModal";
 import type { Blog } from "@/api/blogs.api";
 import PageLoader from "@/components/PageLoader";
 import { useDebounce } from "use-debounce";
+import { toast } from "sonner";
 
 const Blog = () => {
 	const [search, setSearch] = useState("");
@@ -79,8 +80,12 @@ const Blog = () => {
 
 		deleteBlog(deletingBlog._id, {
 			onSuccess: () => {
+				toast.success("Blog deleted successfully");
 				setDeletingBlog(null);
 				setIsDeleteOpen(false);
+			},
+			onError: () => {
+				toast.error("Failed to delete blog");
 			},
 		});
 	};

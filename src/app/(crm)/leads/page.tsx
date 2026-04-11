@@ -10,6 +10,7 @@ import { useLeads, useDeleteLead, useSearchLeads } from "@/queries/leads.query";
 import { Lead } from "@/api/leads.api";
 import PageLoader from "@/components/PageLoader";
 import { useDebounce } from "use-debounce";
+import { toast } from "sonner";
 
 const Leads = () => {
 	const [search, setSearch] = useState("");
@@ -66,7 +67,11 @@ const Leads = () => {
 
 		deleteLeadMutation.mutate(selectedLeadId, {
 			onSuccess: () => {
+				toast.success("Lead deleted successfully");
 				closeDeleteModal();
+			},
+			onError: () => {
+				toast.error("Failed to delete lead");
 			},
 		});
 	};

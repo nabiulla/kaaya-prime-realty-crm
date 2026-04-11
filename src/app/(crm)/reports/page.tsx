@@ -24,6 +24,7 @@ import AddReportModal from "./components/AddReportModal";
 import UpdateReportModal from "./components/UpdateReportModal";
 import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
 import { Report } from "@/api/reports.api";
+import { toast } from "sonner";
 
 const Reports = () => {
 	const [search, setSearch] = useState("");
@@ -85,8 +86,12 @@ const Reports = () => {
 
 		deleteReportMutate(reportToDelete._id, {
 			onSuccess: () => {
+				toast.success("Report deleted successfully");
 				setIsDeleteModalOpen(false);
 				setReportToDelete(null);
+			},
+			onError: () => {
+				toast.error("Failed to delete report");
 			},
 		});
 	};
