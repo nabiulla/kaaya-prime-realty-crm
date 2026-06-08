@@ -50,14 +50,29 @@ const ViewBlogModal = ({ blog, isOpen, onClose }: ViewBlogModalProps) => {
 					</div>
 
 					{/* 2. Metadata Strip */}
-					<div className="px-10 py-3 md:py-6 border-b border-[#DBD6AC]/10 flex flex-wrap gap-2 md:gap-8 items-center bg-black/10">
+					<div className="px-10 py-3 md:py-6 border-b border-[#DBD6AC]/10 flex flex-wrap gap-3 md:gap-8 items-center bg-black/10">
+						{/* Date */}
 						<div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#DBD6AC]/60">
 							<Calendar size={14} className="text-[#DBD6AC]" />
 							{format(new Date(blog.createdAt), "MMMM dd, yyyy")}
 						</div>
+
+						{/* Divider */}
+						<span className="w-1 h-1 rounded-full bg-[#DBD6AC]/30" />
+
+						{/* Category */}
+						<div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#DBD6AC]/60">
+							<span className="text-[#DBD6AC] font-semibold">
+								{blog.category}
+							</span>
+						</div>
+
+						{/* Divider */}
+						<span className="w-1 h-1 rounded-full bg-[#DBD6AC]/30" />
+
+						{/* Slug */}
 						<div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#DBD6AC]/60">
 							<FileText size={14} className="text-[#DBD6AC]" />
-							Slug:{" "}
 							<span className="text-[#DBD6AC]">/{blog.slug}</span>
 						</div>
 					</div>

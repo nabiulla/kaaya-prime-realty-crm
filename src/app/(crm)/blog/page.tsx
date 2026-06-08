@@ -172,12 +172,20 @@ const Blog = () => {
 							{/* Content */}
 							<div className="p-6 flex flex-col flex-1">
 								<div className="flex items-center gap-4 mb-4 text-[10px] uppercase tracking-[0.2em] opacity-50">
-									<div className="flex items-center gap-1">
-										<Calendar size={12} />
-										{format(
-											new Date(blog.createdAt),
-											"MMM dd, yyyy",
-										)}
+									<div className="flex items-center gap-3">
+										<div className="text-[10px] uppercase tracking-[0.2em]">
+											{blog.category}
+										</div>
+
+										<span className="w-1 h-1 rounded-full bg-[#DBD6AC]/40" />
+
+										<div className="flex items-center gap-1">
+											<Calendar size={12} />
+											{format(
+												new Date(blog.createdAt),
+												"MMM dd, yyyy",
+											)}
+										</div>
 									</div>
 								</div>
 

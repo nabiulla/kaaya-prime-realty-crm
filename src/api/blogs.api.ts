@@ -12,6 +12,11 @@ export interface Blog {
 	image: string;
 	metaTitle: string;
 	metaDescription: string;
+	category:
+		| "Architecture"
+		| "Interior Design"
+		| "Market Trends"
+		| "Luxury Lifestyle";
 	status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
 	createdAt: string;
 	updatedAt: string;
@@ -66,14 +71,19 @@ export const searchBlogsByTitle = async (
 	return response.data;
 };
 
-export type CreateBlogPayload = {
+export interface CreateBlogPayload {
 	title: string;
 	content: string;
 	image: string;
-	metaTitle?: string;
-	metaDescription?: string;
+	category:
+		| "Architecture"
+		| "Interior Design"
+		| "Market Trends"
+		| "Luxury Lifestyle";
+	metaTitle: string;
+	metaDescription: string;
 	status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-};
+}
 
 export const createBlog = async (payload: CreateBlogPayload | FormData) => {
 	const { data } = await api.post("/blogs/create", payload, {
@@ -82,6 +92,7 @@ export const createBlog = async (payload: CreateBlogPayload | FormData) => {
 				? { "Content-Type": "multipart/form-data" }
 				: undefined,
 	});
+
 	return data;
 };
 

@@ -24,11 +24,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateBlog } from "@/queries/blogs.query";
 
+const categories = [
+	"Architecture",
+	"Interior Design",
+	"Market Trends",
+	"Luxury Lifestyle",
+] as const;
+
+type Category = (typeof categories)[number];
+
 const blogSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	metaTitle: z.string().min(1, "Meta title is required"),
 	metaDescription: z.string().min(1, "Meta description is required"),
 	status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+	category: z.enum(categories),
 	content: z
 		.string()
 		.min(1, "Content is required")
@@ -63,12 +73,14 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 			metaTitle: "",
 			metaDescription: "",
 			status: "DRAFT",
+			category: "Architecture",
 			content: "",
 		},
 	});
 
 	const { mutate: createBlog, isPending } = useCreateBlog();
 
+	const category = useWatch({ control, name: "category" });
 	const status = useWatch({ control, name: "status" });
 
 	const editor = useEditor({
@@ -123,6 +135,7 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 		formData.append("metaTitle", data.metaTitle);
 		formData.append("metaDescription", data.metaDescription);
 		formData.append("status", data.status);
+		formData.append("category", data.category);
 
 		if (data.image) {
 			formData.append("image", data.image);
@@ -382,6 +395,32 @@ const AddBlogModal = ({ isOpen, onClose }: AddBlogModalProps) => {
 							</div>
 
 							<div className="grid grid-cols-1 gap-10">
+								{/* Category */}
+								<div className="space-y-4">
+									<label className="text-[9px] uppercase tracking-widest text-[#DBD6AC]/40 font-bold">
+										Category
+									</label>
+
+									<div className="grid grid-cols-2 gap-2">
+										{categories.map((cat) => (
+											<button
+												key={cat}
+												type="button"
+												onClick={() =>
+													setValue("category", cat)
+												}
+												className={`py-3 text-[9px] uppercase tracking-widest font-bold border transition-all ${
+													category === cat
+														? "bg-[#DBD6AC] text-[#2F4F4D] border-[#DBD6AC]"
+														: "border-[#DBD6AC]/10 text-[#DBD6AC]/40 hover:border-[#DBD6AC]/20"
+												}`}
+											>
+												{cat}
+											</button>
+										))}
+									</div>
+								</div>
+
 								{/* Status */}
 								<div className="space-y-4">
 									<label className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-[#DBD6AC]/40 font-bold">
