@@ -118,7 +118,17 @@ export const useAuthStore = create<AuthStore>()(
 
 			hydrateFromToken: () => {
 				const token = localStorage.getItem(TOKEN_KEY);
-				if (!token) return;
+
+				if (!token) {
+					localStorage.removeItem("kaaya-prime-crm-auth");
+
+					set({
+						user: null,
+						isAuthenticated: false,
+					});
+
+					return;
+				}
 
 				try {
 					const decoded: JwtPayload = jwtDecode(token);
@@ -130,11 +140,17 @@ export const useAuthStore = create<AuthStore>()(
 						get().fetchProfile();
 					} else {
 						localStorage.removeItem(TOKEN_KEY);
-						set({ user: null, isAuthenticated: false });
+						localStorage.removeItem("kaaya-prime-crm-auth");
+
+						set({
+							user: null,
+							isAuthenticated: false,
+						});
 					}
 				} catch (error) {
 					console.error("Invalid token:", error);
 					localStorage.removeItem(TOKEN_KEY);
+					localStorage.removeItem("kaaya-prime-crm-auth");
 					set({ user: null, isAuthenticated: false });
 				}
 			},
