@@ -24,7 +24,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { useCreateProperty } from "@/queries/properties.query";
 
-// Sub-component to stabilize object URLs and prevent image flashing
 const FilePreviewImage = ({
 	file,
 	alt,
@@ -903,7 +902,7 @@ const AddPropertyModal = ({ isOpen, onClose }: AddPropertyModalProps) => {
 							disabled={isPending}
 							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-8 py-3 text-xs uppercase font-bold tracking-[0.2em] hover:bg-white transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
 						>
-							Next Step <ChevronRight size={16} />
+							Next <ChevronRight size={16} />
 						</button>
 					) : (
 						<button
@@ -912,7 +911,7 @@ const AddPropertyModal = ({ isOpen, onClose }: AddPropertyModalProps) => {
 							disabled={isPending}
 							className="flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-8 py-3 text-xs uppercase font-bold tracking-[0.2em] hover:bg-white transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
 						>
-							{isPending ? "Publishing..." : "Publish Listing"}
+							{isPending ? "Publishing..." : "Publish"}
 						</button>
 					)}
 				</div>
