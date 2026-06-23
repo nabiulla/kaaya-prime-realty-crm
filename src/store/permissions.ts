@@ -11,9 +11,10 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
 		"/landing-pages",
 		"/settings",
 		"/users",
+		"/properties",
 	],
 
-	editor: ["/dashboard", "/blog", "/landing-pages"],
+	editor: ["/dashboard", "/blog", "/landing-pages", "/properties"],
 
 	manager: ["/dashboard", "/leads", "/opportunities", "/reports"],
 };

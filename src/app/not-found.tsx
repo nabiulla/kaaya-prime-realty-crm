@@ -35,7 +35,7 @@ export default function NotFound() {
 
 				<div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
 					<Link
-						href="/crm"
+						href="/"
 						className="flex items-center gap-2 px-8 py-4 bg-[#DBD6AC] text-[#2F4F4D] rounded-full font-medium hover:scale-105 transition-transform active:scale-95 shadow-xl shadow-black/20"
 					>
 						<Home size={18} />
