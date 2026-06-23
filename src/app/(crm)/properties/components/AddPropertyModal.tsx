@@ -264,7 +264,6 @@ const AddPropertyModal = ({ isOpen, onClose }: AddPropertyModalProps) => {
 			{ shouldValidate: true },
 		);
 	};
-	// --------------------------------
 
 	const handleClose = () => {
 		reset();
@@ -329,16 +328,6 @@ const AddPropertyModal = ({ isOpen, onClose }: AddPropertyModalProps) => {
 					>
 						<X size={20} />
 					</button>
-				</div>
-
-				{/* Progress Bar Indicator */}
-				<div className="w-full bg-[#DBD6AC]/10 h-1">
-					<div
-						className="bg-[#DBD6AC] h-full transition-all duration-500 ease-in-out"
-						style={{
-							width: `${(currentStep / STEPS.length) * 100}%`,
-						}}
-					/>
 				</div>
 
 				{/* Form Body */}
