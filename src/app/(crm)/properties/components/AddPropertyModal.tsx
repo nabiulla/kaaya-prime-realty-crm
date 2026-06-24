@@ -285,13 +285,13 @@ const AddPropertyModal = ({ isOpen, onClose }: AddPropertyModalProps) => {
 			formData.append("amenities", JSON.stringify(data.amenities));
 
 			if (data.thumbnail) {
-				formData.append("image", data.thumbnail);
+				formData.append("imageUrl", data.thumbnail);
 			}
 			if (data.floorPlan) {
-				formData.append("floorPlan", data.floorPlan);
+				formData.append("floorPlanUrl", data.floorPlan);
 			}
 			if (data.video) {
-				formData.append("video", data.video);
+				formData.append("videoUrl", data.video);
 			}
 
 			if (data.gallery && data.gallery.length > 0) {
