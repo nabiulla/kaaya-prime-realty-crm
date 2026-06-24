@@ -15,11 +15,18 @@ import ReactPaginate from "react-paginate";
 import Image from "next/image";
 import AddPropertyModal from "./components/AddPropertyModal";
 import { useProperties } from "@/queries/properties.query";
+import { Property } from "@/api/properties.api";
+import ViewPropertyModal from "./components/ViewPropertyModal";
+import PageLoader from "@/components/PageLoader";
 
 const Properties = () => {
 	const [search, setSearch] = useState("");
 	const [currentPage, setCurrentPage] = useState(0);
+	const [selectedProperty, setSelectedProperty] = useState<Property | null>(
+		null,
+	);
 	const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+	const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 	const itemsPerPage = 6;
 
 	// Fetch properties using TanStack Query
@@ -45,21 +52,10 @@ const Properties = () => {
 		window.scrollTo(0, 0);
 	};
 
-	// Premium Loading State
 	if (isLoading) {
-		return (
-			<div className="bg-[#2F4F4D] min-h-screen flex items-center justify-center font-serif text-[#DBD6AC] -m-4">
-				<div className="flex flex-col items-center gap-4">
-					<div className="w-8 h-8 border-2 border-[#DBD6AC]/20 border-t-[#DBD6AC] rounded-full animate-spin" />
-					<p className="text-xs uppercase tracking-[0.3em] font-bold">
-						Loading Portfolio...
-					</p>
-				</div>
-			</div>
-		);
+		return <PageLoader />;
 	}
 
-	// Premium Error State
 	if (isError) {
 		return (
 			<div className="bg-[#2F4F4D] min-h-screen flex items-center justify-center font-serif text-red-400 -m-4">
@@ -195,12 +191,10 @@ const Properties = () => {
 										<button
 											title="View Details"
 											className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold hover:text-white transition-colors cursor-pointer"
-											onClick={() =>
-												console.log(
-													"Navigate to:",
-													`/properties/${property.slug}`,
-												)
-											}
+											onClick={() => {
+												setSelectedProperty(property);
+												setIsViewModalOpen(true);
+											}}
 										>
 											<Eye size={16} /> View Details
 										</button>
@@ -269,6 +263,15 @@ const Properties = () => {
 			<AddPropertyModal
 				isOpen={isAddModalOpen}
 				onClose={() => setIsAddModalOpen(false)}
+			/>
+
+			<ViewPropertyModal
+				property={selectedProperty}
+				isOpen={isViewModalOpen}
+				onClose={() => {
+					setIsViewModalOpen(false);
+					setSelectedProperty(null);
+				}}
 			/>
 		</div>
 	);
