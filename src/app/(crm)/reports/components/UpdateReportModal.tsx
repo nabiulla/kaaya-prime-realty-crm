@@ -79,7 +79,7 @@ const UpdateReportModal = ({
 				type: report.type,
 				status: report.status,
 				image: report.imageUrl,
-				reportFile: report.file,
+				reportFile: report.fileUrl,
 			});
 		}
 	}, [isOpen, report, reset]);
@@ -179,7 +179,9 @@ const UpdateReportModal = ({
 				</div>
 
 				<form
-					onSubmit={handleSubmit(onSubmit)}
+					onSubmit={handleSubmit(onSubmit, (errors) =>
+						console.log(errors),
+					)}
 					className="p-8 md:p-12 overflow-y-auto custom-scrollbar space-y-10 flex-1"
 				>
 					{/* Title */}

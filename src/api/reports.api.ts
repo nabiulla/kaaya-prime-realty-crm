@@ -5,7 +5,7 @@ export interface Report {
 	title: string;
 	slug: string;
 	description: string;
-	file: string;
+	fileUrl: string;
 	imageUrl: string;
 	type: "marketinsights" | "annualreport";
 	status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
