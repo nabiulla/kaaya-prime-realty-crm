@@ -106,7 +106,7 @@ const ViewReportModal = ({ report, isOpen, onClose }: ViewReportModalProps) => {
 					{/* Footer Action */}
 					<div className="mt-12 pt-8 border-t border-[#DBD6AC]/10">
 						<a
-							href={report.file}
+							href={report.fileUrl}
 							target="_blank"
 							rel="noopener noreferrer"
 							className="inline-flex items-center justify-center gap-3 w-full bg-[#DBD6AC] text-[#2F4F4D] py-4 px-8 uppercase text-xs font-bold tracking-[0.3em] hover:bg-white transition-all duration-300 group"
