@@ -21,6 +21,7 @@ const schema = z.object({
 	description: z
 		.string()
 		.min(10, "Description must be at least 10 characters"),
+	type: z.enum(["marketinsights", "annualreport"]),
 	status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 
 	image: z
@@ -39,6 +40,14 @@ interface UpdateReportModalProps {
 	onClose: () => void;
 	report: Report;
 }
+
+const generateSlug = (text: string) =>
+	text
+		.toLowerCase()
+		.trim()
+		.replace(/[^\w\s-]/g, "") // remove special characters
+		.replace(/\s+/g, "-") // spaces -> hyphen
+		.replace(/-+/g, "-"); // remove duplicate hyphens
 
 const UpdateReportModal = ({
 	isOpen,
@@ -67,9 +76,10 @@ const UpdateReportModal = ({
 			reset({
 				title: report.title,
 				description: report.description,
+				type: report.type,
 				status: report.status,
-				image: report.image,
-				reportFile: report.fileUrl,
+				image: report.imageUrl,
+				reportFile: report.file,
 			});
 		}
 	}, [isOpen, report, reset]);
@@ -83,6 +93,11 @@ const UpdateReportModal = ({
 		control,
 		name: "reportFile",
 	}) as File | string | undefined;
+
+	const selectedType = useWatch({
+		control,
+		name: "type",
+	});
 
 	const selectedStatus = useWatch({
 		control,
@@ -106,7 +121,9 @@ const UpdateReportModal = ({
 		const formData = new FormData();
 
 		formData.append("title", data.title);
+		formData.append("slug", generateSlug(data.title));
 		formData.append("description", data.description);
+		formData.append("type", data.type);
 		formData.append("status", data.status);
 
 		if (data.image instanceof File) {
@@ -114,7 +131,7 @@ const UpdateReportModal = ({
 		}
 
 		if (data.reportFile instanceof File) {
-			formData.append("fileUrl", data.reportFile);
+			formData.append("file", data.reportFile);
 		}
 
 		updateReportMutate(
@@ -131,6 +148,17 @@ const UpdateReportModal = ({
 	};
 
 	if (!isOpen) return null;
+
+	const typeOptions = [
+		{
+			value: "marketinsights",
+			label: "Market Insights",
+		},
+		{
+			value: "annualreport",
+			label: "Annual Report",
+		},
+	] as const;
 
 	const statusOptions = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
@@ -263,6 +291,35 @@ const UpdateReportModal = ({
 								Replace File
 							</button>
 						</div>
+					</div>
+
+					<div className="space-y-4">
+						<label className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#DBD6AC]/40">
+							Report Type
+						</label>
+
+						<div className="grid grid-cols-3">
+							{typeOptions.map((type) => (
+								<button
+									key={type.value}
+									type="button"
+									onClick={() => setValue("type", type.value)}
+									className={`py-3 text-[10px] uppercase font-bold tracking-[0.2em] border transition-all duration-500 cursor-pointer ${
+										selectedType === type.value
+											? "bg-[#DBD6AC] text-[#2F4F4D] border-[#DBD6AC]"
+											: "bg-transparent text-[#DBD6AC]/40 border-[#DBD6AC]/20 hover:border-[#DBD6AC]/60"
+									}`}
+								>
+									{type.label}
+								</button>
+							))}
+						</div>
+
+						{errors.type && (
+							<p className="text-red-400 text-[10px] uppercase">
+								{errors.type.message}
+							</p>
+						)}
 					</div>
 
 					{/* Inline Status Buttons */}

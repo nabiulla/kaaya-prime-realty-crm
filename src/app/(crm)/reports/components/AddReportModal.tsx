@@ -21,6 +21,7 @@ const schema = z.object({
 	description: z
 		.string()
 		.min(10, "Description must be at least 10 characters"),
+	type: z.enum(["marketinsights", "annualreport"]),
 	status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
 	image: z
 		.any()
@@ -38,6 +39,14 @@ interface AddReportModalProps {
 	onClose: () => void;
 }
 
+const generateSlug = (text: string) =>
+	text
+		.toLowerCase()
+		.trim()
+		.replace(/[^\w\s-]/g, "") // remove special characters
+		.replace(/\s+/g, "-") // spaces -> hyphen
+		.replace(/-+/g, "-"); // remove duplicate hyphens
+
 const AddReportModal = ({ isOpen, onClose }: AddReportModalProps) => {
 	const imgInputRef = useRef<HTMLInputElement>(null);
 	const docInputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +62,7 @@ const AddReportModal = ({ isOpen, onClose }: AddReportModalProps) => {
 		resolver: zodResolver(schema),
 		defaultValues: {
 			title: "",
+			type: "marketinsights",
 			description: "",
 			status: "DRAFT",
 		},
@@ -63,6 +73,10 @@ const AddReportModal = ({ isOpen, onClose }: AddReportModalProps) => {
 	}, [isOpen, reset]);
 
 	const selectedImage = useWatch({ control, name: "image" }) as File | null;
+	const selectedType = useWatch({
+		control,
+		name: "type",
+	});
 	const selectedStatus = useWatch({ control, name: "status" });
 	const selectedDoc = useWatch({
 		control,
@@ -77,11 +91,13 @@ const AddReportModal = ({ isOpen, onClose }: AddReportModalProps) => {
 		const formData = new FormData();
 
 		formData.append("title", data.title);
+		formData.append("slug", generateSlug(data.title));
 		formData.append("description", data.description);
+		formData.append("type", data.type);
 		formData.append("status", data.status.toUpperCase());
 
 		formData.append("image", data.image);
-		formData.append("fileUrl", data.reportFile);
+		formData.append("file", data.reportFile);
 
 		createReportMutate(formData, {
 			onSuccess: () => {
@@ -92,6 +108,17 @@ const AddReportModal = ({ isOpen, onClose }: AddReportModalProps) => {
 	};
 
 	if (!isOpen) return null;
+
+	const typeOptions = [
+		{
+			value: "marketinsights",
+			label: "Market Insights",
+		},
+		{
+			value: "annualreport",
+			label: "Annual Report",
+		},
+	] as const;
 
 	const statusOptions = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
@@ -268,10 +295,39 @@ const AddReportModal = ({ isOpen, onClose }: AddReportModalProps) => {
 						)}
 					</div>
 
+					<div className="space-y-4">
+						<label className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#DBD6AC]/40">
+							Report Type
+						</label>
+
+						<div className="grid grid-cols-3">
+							{typeOptions.map((type) => (
+								<button
+									key={type.value}
+									type="button"
+									onClick={() => setValue("type", type.value)}
+									className={`py-3 text-[10px] uppercase font-bold tracking-[0.2em] border transition-all duration-500 cursor-pointer ${
+										selectedType === type.value
+											? "bg-[#DBD6AC] text-[#2F4F4D] border-[#DBD6AC]"
+											: "bg-transparent text-[#DBD6AC]/40 border-[#DBD6AC]/20 hover:border-[#DBD6AC]/60"
+									}`}
+								>
+									{type.label}
+								</button>
+							))}
+						</div>
+
+						{errors.type && (
+							<p className="text-red-400 text-[10px] uppercase">
+								{errors.type.message}
+							</p>
+						)}
+					</div>
+
 					{/* Updated: Inline Status Buttons */}
 					<div className="space-y-4">
 						<label className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#DBD6AC]/40 flex items-center gap-2">
-							Deployment Status
+							Status
 						</label>
 						<div className="grid grid-cols-3">
 							{statusOptions.map((status) => (

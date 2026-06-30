@@ -160,7 +160,7 @@ const Reports = () => {
 							{/* Image Header */}
 							<div className="h-56 relative border-b border-[#DBD6AC]/10 overflow-hidden">
 								<Image
-									src={report.image}
+									src={report.imageUrl}
 									alt={report.title}
 									fill
 									className="object-cover group-hover:scale-105 transition-all duration-1000"

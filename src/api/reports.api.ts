@@ -5,8 +5,9 @@ export interface Report {
 	title: string;
 	slug: string;
 	description: string;
-	fileUrl: string;
-	image: string;
+	file: string;
+	imageUrl: string;
+	type: "marketinsights" | "annualreport";
 	status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
 	createdAt: string;
 	updatedAt: string;
@@ -51,7 +52,8 @@ export type CreateReportPayload = {
 	title: string;
 	description: string;
 	image: File;
-	fileUrl: File;
+	file: File;
+	type: "marketinsights" | "annualreport";
 	status?: "PUBLISHED" | "DRAFT" | "ARCHIVED";
 };
 
@@ -67,8 +69,9 @@ export const createReport = async (payload: FormData) => {
 export type UpdateReportPayload = {
 	title?: string;
 	description?: string;
-	fileUrl?: File | string;
+	file?: File | string;
 	image?: File | string;
+	type?: "marketinsights" | "annualreport";
 	status?: "PUBLISHED" | "DRAFT" | "ARCHIVED";
 };
 
