@@ -147,14 +147,6 @@ export default function DashboardPage() {
 						Lead.&quot;
 					</p>
 				</div>
-				{/* <div className="flex gap-3">
-					<Button
-						variant="outline"
-						className="border-[#DBD6AC]/20 text-[#DBD6AC] hover:bg-[#DBD6AC]/10"
-					>
-						Export Report
-					</Button>
-				</div> */}
 			</div>
 
 			{/* KPI Cards Grid */}
@@ -190,110 +182,9 @@ export default function DashboardPage() {
 				/>
 			</div>
 
-			{/* Visual Analytics Row (Pure Tailwind) */}
+			{/* Main Content Area */}
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-				{/* Content Distribution */}
-				<Card className="lg:col-span-2 border-[#DBD6AC]/10 bg-black/20 backdrop-blur-sm">
-					<CardHeader className="pb-2">
-						<h3 className="text-lg font-medium text-[#DBD6AC] flex items-center gap-2">
-							<FileText className="w-4 h-4 text-[#DBD6AC]/50" />
-							Content Distribution
-						</h3>
-					</CardHeader>
-					<CardContent className="space-y-6 pt-4">
-						<ContentProgressBar
-							label="Blogs"
-							published={dashboardStats.publishedBlogs}
-							total={dashboardStats.totalBlogs}
-							colorClass="bg-blue-500/80"
-						/>
-
-						<ContentProgressBar
-							label="Reports"
-							published={dashboardStats.publishedReports}
-							total={dashboardStats.totalReports}
-							colorClass="bg-emerald-500/80"
-						/>
-
-						<ContentProgressBar
-							label="Landing Pages"
-							published={dashboardStats.publishedLandingPages}
-							total={dashboardStats.totalLandingPages}
-							colorClass="bg-amber-500/80"
-						/>
-					</CardContent>
-				</Card>
-
-				{/* Lead Sources Analytics */}
-				<Card className="border-[#DBD6AC]/10 bg-black/20 backdrop-blur-sm">
-					<CardHeader className="pb-2">
-						<h3 className="text-lg font-medium text-[#DBD6AC] flex items-center gap-2">
-							<Tag className="w-4 h-4 text-[#DBD6AC]/50" />
-							Lead Sources
-						</h3>
-					</CardHeader>
-					<CardContent className="pt-4 flex flex-col justify-between h-[80%]">
-						{/* Custom Segmented Bar */}
-						<div className="w-full h-4 rounded-full flex overflow-hidden bg-[#DBD6AC]/5 mb-6">
-							{sourceStats.popup.pct > 0 && (
-								<div
-									style={{
-										width: `${sourceStats.popup.pct}%`,
-									}}
-									className="bg-purple-500 hover:opacity-80 transition-opacity"
-									title="Popup"
-								/>
-							)}
-							{sourceStats.page.pct > 0 && (
-								<div
-									style={{
-										width: `${sourceStats.page.pct}%`,
-									}}
-									className="bg-blue-500 hover:opacity-80 transition-opacity"
-									title="Page"
-								/>
-							)}
-							{sourceStats.other.pct > 0 && (
-								<div
-									style={{
-										width: `${sourceStats.other.pct}%`,
-									}}
-									className="bg-[#DBD6AC] hover:opacity-80 transition-opacity"
-									title="Other"
-								/>
-							)}
-						</div>
-
-						{/* Legend */}
-						<div className="space-y-4 flex-1">
-							<LegendItem
-								color="bg-purple-500"
-								label="Advisory Popup"
-								count={sourceStats.popup.count}
-								pct={sourceStats.popup.pct}
-							/>
-							<LegendItem
-								color="bg-blue-500"
-								label="Advisory Page"
-								count={sourceStats.page.count}
-								pct={sourceStats.page.pct}
-							/>
-							{sourceStats.other.count > 0 && (
-								<LegendItem
-									color="bg-[#DBD6AC]"
-									label="Other Sources"
-									count={sourceStats.other.count}
-									pct={sourceStats.other.pct}
-								/>
-							)}
-						</div>
-					</CardContent>
-				</Card>
-			</div>
-
-			{/* Bottom Row: Recent Leads & CSS Timeline */}
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-				{/* Recent Leads Feed */}
+				{/* LEFT SIDE: Recent Leads Feed (Takes up 2 columns) */}
 				<div className="lg:col-span-2 space-y-4">
 					<div className="flex items-center justify-between">
 						<div>
@@ -403,8 +294,104 @@ export default function DashboardPage() {
 					</div>
 				</div>
 
-				{/* CSS Mini-charts Column */}
+				{/* RIGHT SIDE: Visual Analytics & Charts Column (Takes up 1 column) */}
 				<div className="space-y-6 mt-2 lg:mt-[3.5rem]">
+					{/* Content Distribution */}
+					<Card className="border-[#DBD6AC]/10 bg-black/20 backdrop-blur-sm">
+						<CardHeader className="pb-2">
+							<h3 className="text-lg font-medium text-[#DBD6AC] flex items-center gap-2">
+								<FileText className="w-4 h-4 text-[#DBD6AC]/50" />
+								Content Distribution
+							</h3>
+						</CardHeader>
+						<CardContent className="space-y-6 pt-4">
+							<ContentProgressBar
+								label="Blogs"
+								published={dashboardStats.publishedBlogs}
+								total={dashboardStats.totalBlogs}
+								colorClass="bg-blue-500/80"
+							/>
+							<ContentProgressBar
+								label="Reports"
+								published={dashboardStats.publishedReports}
+								total={dashboardStats.totalReports}
+								colorClass="bg-emerald-500/80"
+							/>
+							<ContentProgressBar
+								label="Landing Pages"
+								published={dashboardStats.publishedLandingPages}
+								total={dashboardStats.totalLandingPages}
+								colorClass="bg-amber-500/80"
+							/>
+						</CardContent>
+					</Card>
+
+					{/* Lead Sources Analytics */}
+					<Card className="border-[#DBD6AC]/10 bg-black/20 backdrop-blur-sm">
+						<CardHeader className="pb-2">
+							<h3 className="text-lg font-medium text-[#DBD6AC] flex items-center gap-2">
+								<Tag className="w-4 h-4 text-[#DBD6AC]/50" />
+								Lead Sources
+							</h3>
+						</CardHeader>
+						<CardContent className="pt-4 flex flex-col justify-between">
+							{/* Custom Segmented Bar */}
+							<div className="w-full h-4 rounded-full flex overflow-hidden bg-[#DBD6AC]/5 mb-6">
+								{sourceStats.popup.pct > 0 && (
+									<div
+										style={{
+											width: `${sourceStats.popup.pct}%`,
+										}}
+										className="bg-purple-500 hover:opacity-80 transition-opacity"
+										title="Popup"
+									/>
+								)}
+								{sourceStats.page.pct > 0 && (
+									<div
+										style={{
+											width: `${sourceStats.page.pct}%`,
+										}}
+										className="bg-blue-500 hover:opacity-80 transition-opacity"
+										title="Page"
+									/>
+								)}
+								{sourceStats.other.pct > 0 && (
+									<div
+										style={{
+											width: `${sourceStats.other.pct}%`,
+										}}
+										className="bg-[#DBD6AC] hover:opacity-80 transition-opacity"
+										title="Other"
+									/>
+								)}
+							</div>
+
+							{/* Legend */}
+							<div className="space-y-4 flex-1">
+								<LegendItem
+									color="bg-purple-500"
+									label="Advisory Popup"
+									count={sourceStats.popup.count}
+									pct={sourceStats.popup.pct}
+								/>
+								<LegendItem
+									color="bg-blue-500"
+									label="Advisory Page"
+									count={sourceStats.page.count}
+									pct={sourceStats.page.pct}
+								/>
+								{sourceStats.other.count > 0 && (
+									<LegendItem
+										color="bg-[#DBD6AC]"
+										label="Other Sources"
+										count={sourceStats.other.count}
+										pct={sourceStats.other.pct}
+									/>
+								)}
+							</div>
+						</CardContent>
+					</Card>
+
 					{/* CSS Bar Chart for Timeline */}
 					<Card className="border-[#DBD6AC]/10 bg-black/20 backdrop-blur-sm">
 						<CardHeader className="pb-4">
@@ -446,23 +433,6 @@ export default function DashboardPage() {
 							</div>
 						</CardContent>
 					</Card>
-
-					{/* Quick Action / Status Card */}
-					{/* <Card className="border-[#DBD6AC]/10 bg-gradient-to-br from-[#DBD6AC]/10 to-transparent">
-						<CardContent className="p-6">
-							<h3 className="text-lg font-medium text-[#DBD6AC] mb-2 flex items-center gap-2">
-								<ArrowUpRight className="h-5 w-5" />
-								Campaign Status
-							</h3>
-							<p className="text-sm text-[#DBD6AC]/60 mb-6 leading-relaxed">
-								Your advisory popup is currently your top
-								performing lead capture channel this month.
-							</p>
-							<Button className="w-full bg-[#DBD6AC] text-black hover:bg-[#DBD6AC]/90 transition-colors">
-								Review Campaigns
-							</Button>
-						</CardContent>
-					</Card> */}
 				</div>
 			</div>
 		</div>
