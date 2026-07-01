@@ -205,19 +205,21 @@ export default function DashboardPage() {
 							label="Blogs"
 							published={dashboardStats.publishedBlogs}
 							total={dashboardStats.totalBlogs}
-							colorClass="bg-blue-500"
+							colorClass="bg-blue-500/80"
 						/>
+
 						<ContentProgressBar
 							label="Reports"
 							published={dashboardStats.publishedReports}
 							total={dashboardStats.totalReports}
-							colorClass="bg-emerald-500"
+							colorClass="bg-emerald-500/80"
 						/>
+
 						<ContentProgressBar
 							label="Landing Pages"
 							published={dashboardStats.publishedLandingPages}
 							total={dashboardStats.totalLandingPages}
-							colorClass="bg-amber-500"
+							colorClass="bg-amber-500/80"
 						/>
 					</CardContent>
 				</Card>
@@ -534,7 +536,7 @@ function ContentProgressBar({
 			</div>
 			<div className="h-2 w-full bg-[#DBD6AC]/5 rounded-full overflow-hidden flex">
 				<div
-					className={`h-full ${colorClass}/80 rounded-full transition-all duration-500`}
+					className={`h-full ${colorClass} rounded-full transition-all duration-500`}
 					style={{ width: `${pct}%` }}
 				/>
 			</div>
