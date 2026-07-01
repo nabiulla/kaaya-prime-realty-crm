@@ -8,19 +8,16 @@ import {
 	Bath,
 	Maximize,
 	Building2,
-	ShieldCheck,
 	Phone,
 	Mail,
-	Star,
 	CheckCircle2,
-	PlayCircle,
 } from "lucide-react";
 import Image from "next/image";
 import { format } from "date-fns";
-import type { PropertyListing } from "../data/MOCK_LANDING";
+import type { LandingPage } from "@/api/landing.api";
 
 interface ViewLandingModalProps {
-	property: PropertyListing | null;
+	property: LandingPage | null;
 	isOpen: boolean;
 	onClose: () => void;
 }
@@ -32,11 +29,9 @@ const ViewLandingModal = ({
 }: ViewLandingModalProps) => {
 	if (!property || !isOpen) return null;
 
-	const primaryImage =
-		property.images.find((img) => img.isPrimary) || property.images[0];
-	const secondaryImages = property.images.filter(
-		(img) => img.url !== primaryImage.url,
-	);
+	const primaryImage = property.images[0] ?? "";
+
+	const secondaryImages = property.images.slice(1);
 
 	return (
 		<div className="fixed inset-0 z-100 flex items-center justify-center p-4 md:p-6">
@@ -56,42 +51,34 @@ const ViewLandingModal = ({
 				<div className="flex-1 overflow-y-auto custom-scrollbar">
 					{/* 1. Hero Section */}
 					<div className="relative h-100 w-full">
-						<Image
-							src={primaryImage.url}
-							alt={primaryImage.alt}
-							fill
-							className="object-cover opacity-80"
-						/>
+						{primaryImage && (
+							<Image
+								src={primaryImage}
+								alt={property.title}
+								fill
+								className="object-cover opacity-80"
+							/>
+						)}
 						<div className="absolute inset-0 bg-linear-to-b from-transparent via-[#2F4F4D]/20 to-[#2F4F4D]" />
-
-						{property.verified && (
-							<div className="absolute top-10 left-10 flex items-center gap-2 bg-[#2F4F4D]/80 backdrop-blur-md border border-[#DBD6AC]/30 px-3 py-1.5">
-								<ShieldCheck
-									size={14}
-									className="text-[#DBD6AC]"
-								/>
-								<span className="text-[9px] uppercase font-bold tracking-widest text-[#DBD6AC]">
-									Verified Listing
-								</span>
-							</div>
-						)}
-
-						{property.videoTourUrl && (
-							<button className="absolute top-10 right-20 flex items-center gap-2 bg-[#DBD6AC] text-[#2F4F4D] px-4 py-2 hover:bg-white transition-colors cursor-pointer">
-								<PlayCircle size={16} />
-								<span className="text-[10px] uppercase font-bold tracking-widest">
-									Video Tour
-								</span>
-							</button>
-						)}
 
 						<div className="absolute bottom-10 left-10 right-10">
 							<span className="px-3 py-1 bg-[#DBD6AC] text-[#2F4F4D] text-[10px] font-bold tracking-[0.3em] uppercase mb-6 inline-block">
 								{property.status} • For {property.listingType}
 							</span>
+
 							<h2 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter text-[#DBD6AC] leading-none max-w-3xl">
 								{property.title}
 							</h2>
+
+							<div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#DBD6AC]/50 bg-black/70 backdrop-blur-md px-4 py-2 shadow-lg">
+								<span className="text-[10px] uppercase tracking-[0.25em] text-[#DBD6AC] font-bold">
+									Slug:
+								</span>
+
+								<code className="font-mono text-sm text-[#DBD6AC] font-semibold lowercase">
+									landing/{property.slug}
+								</code>
+							</div>
 						</div>
 					</div>
 
@@ -130,77 +117,71 @@ const ViewLandingModal = ({
 					</div>
 
 					{/* 3. Main Content */}
-					<div className="p-10 md:p-16 max-w-3xl mx-auto">
+					<div className="py-7 px-5 md:px-10 mx-auto">
 						{/* Description */}
-						<div className="prose prose-invert prose-lg max-w-none">
-							<p className="text-[#DBD6AC]/90 leading-relaxed font-sans italic opacity-90">
-								{property.description}
-							</p>
-						</div>
+						<div
+							className="prose prose-invert prose-lg max-w-none text-[#DBD6AC]/90 leading-relaxed font-sans italic opacity-90"
+							dangerouslySetInnerHTML={{
+								__html: property.description,
+							}}
+						/>
 
 						{/* Specs */}
+						{/* Property Specs */}
 						<div className="mt-16 pt-12 border-t border-[#DBD6AC]/20">
 							<h4 className="text-sm font-bold uppercase tracking-[0.2em] text-[#DBD6AC] mb-8">
-								Property Details
+								Property Specs
 							</h4>
-							<div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-								{property.specs.map((spec) => (
-									<div
-										key={spec.label}
-										className="flex flex-col gap-1 border-l-2 border-[#DBD6AC]/20 pl-4"
-									>
-										<span className="text-[9px] uppercase tracking-widest opacity-50">
-											{spec.label}
-										</span>
-										<span
-											className={`text-lg font-bold ${
-												spec.valueColor ??
-												"text-[#DBD6AC]"
-											}`}
-										>
-											{spec.value}
-										</span>
-									</div>
-								))}
-							</div>
-						</div>
 
-						{/* Quick Glance */}
-						<div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
-							<div className="flex items-center gap-3 text-sm">
-								<BedDouble
-									size={16}
-									className="text-[#DBD6AC]/60"
-								/>
-								{property.specs.find(
-									(s) => s.label === "Bedrooms",
-								)?.value ?? "—"}{" "}
-								Beds
-							</div>
-							<div className="flex items-center gap-3 text-sm">
-								<Bath size={16} className="text-[#DBD6AC]/60" />
-								{property.specs.find(
-									(s) => s.label === "Bathrooms",
-								)?.value ?? "—"}{" "}
-								Baths
-							</div>
-							<div className="flex items-center gap-3 text-sm">
-								<Maximize
-									size={16}
-									className="text-[#DBD6AC]/60"
-								/>
-								{property.specs.find(
-									(s) => s.label === "Square Area",
-								)?.value ?? "—"}
-							</div>
-							<div className="flex items-center gap-3 text-sm">
-								<Building2
-									size={16}
-									className="text-[#DBD6AC]/60"
-								/>
-								{property.specs.find(
-									(s) => s.label === "Property Type",
-								)?.value ?? "—"}
+							<div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+								{property.specs.map((spec) => {
+									const icon =
+										spec.label === "Bedrooms" ? (
+											<BedDouble
+												size={16}
+												className="text-[#DBD6AC]/60"
+											/>
+										) : spec.label === "Bathrooms" ? (
+											<Bath
+												size={16}
+												className="text-[#DBD6AC]/60"
+											/>
+										) : spec.label === "Square Area" ? (
+											<Maximize
+												size={16}
+												className="text-[#DBD6AC]/60"
+											/>
+										) : spec.label === "Property Type" ? (
+											<Building2
+												size={16}
+												className="text-[#DBD6AC]/60"
+											/>
+										) : (
+											<CheckCircle2
+												size={16}
+												className="text-[#DBD6AC]/60"
+											/>
+										);
+
+									return (
+										<div
+											key={spec.label}
+											className="flex items-center gap-3 border border-[#DBD6AC]/10 bg-black/10 p-4"
+										>
+											{icon}
+
+											<div>
+												<p className="text-[10px] uppercase tracking-widest text-[#DBD6AC]/50">
+													{spec.label}
+												</p>
+
+												<p className="text-base font-semibold text-[#DBD6AC]">
+													{spec.value}
+												</p>
+											</div>
+										</div>
+									);
+								})}
 							</div>
 						</div>
 
@@ -234,12 +215,12 @@ const ViewLandingModal = ({
 								<div className="grid grid-cols-2 md:grid-cols-3 gap-4">
 									{secondaryImages.map((img) => (
 										<div
-											key={img.url}
+											key={img}
 											className="relative h-40 w-full overflow-hidden"
 										>
 											<Image
-												src={img.url}
-												alt={img.alt}
+												src={img}
+												alt={property.title}
 												fill
 												className="object-cover"
 											/>
@@ -255,16 +236,18 @@ const ViewLandingModal = ({
 								Floor Plan
 							</h4>
 							<div className="relative h-80 w-full overflow-hidden mb-3">
-								<Image
-									src={property.floorPlan.url}
-									alt={property.floorPlan.label}
-									fill
-									className="object-cover"
-								/>
+								{property.floorPlan?.url && (
+									<Image
+										src={property.floorPlan.url}
+										alt={
+											property.floorPlan.label ||
+											"Floor Plan"
+										}
+										fill
+										className="object-cover"
+									/>
+								)}
 							</div>
-							<span className="text-[10px] uppercase tracking-widest opacity-50">
-								{property.floorPlan.label}
-							</span>
 						</div>
 
 						{/* Neighborhood Insights */}
@@ -324,78 +307,66 @@ const ViewLandingModal = ({
 
 						{/* Agent */}
 						<div className="mt-20 pt-12 border-t border-[#DBD6AC]/20">
-							<div className="flex items-center gap-3 mb-8">
-								<h4 className="text-sm font-bold uppercase tracking-[0.2em] text-[#DBD6AC]">
-									Listing Agent
-								</h4>
-							</div>
+							<h4 className="text-sm font-bold uppercase tracking-[0.2em] text-[#DBD6AC] mb-8">
+								Listing Agent
+							</h4>
 
-							<div className="flex items-center gap-4 mb-6">
-								<div className="relative w-16 h-16 shrink-0 overflow-hidden border border-[#DBD6AC]/20">
-									<Image
-										src={property.agent.image}
-										alt={property.agent.name}
-										fill
-										className="object-cover"
-									/>
-								</div>
-								<div>
-									<h4 className="text-lg font-bold uppercase">
-										{property.agent.name}
-									</h4>
-									<span className="text-xs opacity-50 uppercase tracking-widest">
-										{property.agent.role}
-									</span>
-								</div>
-							</div>
-
-							<div className="flex items-center gap-10 mb-6 pb-6 border-b border-[#DBD6AC]/10">
-								<div className="flex flex-col">
-									<span className="text-lg font-bold">
-										{property.agent.dealsCount}
-									</span>
-									<span className="text-[9px] uppercase tracking-widest opacity-50">
-										Deals Closed
-									</span>
-								</div>
-								<div className="flex flex-col">
-									<span className="text-lg font-bold flex items-center gap-1">
-										<Star
-											size={14}
-											className="fill-[#DBD6AC] text-[#DBD6AC]"
-										/>
-										{property.agent.rating}
-									</span>
-									<span className="text-[9px] uppercase tracking-widest opacity-50">
-										Rating
-									</span>
-								</div>
-							</div>
-
-							<div className="flex flex-wrap gap-6">
-								{property.agent.phone && (
-									<div className="flex items-center gap-3 text-sm">
-										<Phone
-											size={14}
-											className="opacity-50"
-										/>
-										{property.agent.phone}
+							<div className="border border-[#DBD6AC]/10 bg-white/5 rounded-2xl p-6">
+								{/* Header */}
+								<div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+									<div>
+										<h3 className="text-2xl font-bold uppercase text-white">
+											{property.agent.name}
+										</h3>
+										<p className="text-xs uppercase tracking-[0.25em] text-[#DBD6AC]/60 mt-1">
+											{property.agent.role}
+										</p>
 									</div>
-								)}
-								{property.agent.email && (
-									<div className="flex items-center gap-3 text-sm break-all">
-										<Mail
-											size={14}
-											className="opacity-50"
-										/>
-										{property.agent.email}
-									</div>
-								)}
-							</div>
+								</div>
 
-							<button className="mt-8 px-8 py-3 bg-[#DBD6AC] text-[#2F4F4D] uppercase text-xs font-bold tracking-widest hover:bg-white transition-colors cursor-pointer">
-								Contact Agent
-							</button>
+								{/* Contact */}
+								<div className="mt-8 pt-6 border-t border-[#DBD6AC]/10 grid md:grid-cols-2 gap-6">
+									{property.agent.phone && (
+										<div className="flex items-center gap-4">
+											<div className="w-10 h-10 rounded-full border border-[#DBD6AC]/20 flex items-center justify-center">
+												<Phone
+													size={16}
+													className="text-[#DBD6AC]"
+												/>
+											</div>
+
+											<div>
+												<p className="text-[10px] uppercase tracking-widest text-[#DBD6AC]/50">
+													Phone
+												</p>
+												<p className="font-medium">
+													{property.agent.phone}
+												</p>
+											</div>
+										</div>
+									)}
+
+									{property.agent.email && (
+										<div className="flex items-center gap-4">
+											<div className="w-10 h-10 rounded-full border border-[#DBD6AC]/20 flex items-center justify-center">
+												<Mail
+													size={16}
+													className="text-[#DBD6AC]"
+												/>
+											</div>
+
+											<div className="min-w-0">
+												<p className="text-[10px] uppercase tracking-widest text-[#DBD6AC]/50">
+													Email
+												</p>
+												<p className="font-medium break-all">
+													{property.agent.email}
+												</p>
+											</div>
+										</div>
+									)}
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>

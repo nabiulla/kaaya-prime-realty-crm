@@ -1,77 +1,90 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import {
-	createLandingPage,
-	deleteLandingPage,
+	createLanding,
+	deleteLanding,
+	getLandingPageById,
 	getLandingPages,
-	searchLandingPages,
-	updateLandingPage,
+	updateLanding,
 } from "@/api/landing.api";
-import { getAllOpportunities } from "@/api/landing.api";
 
-export const useLandingPages = (page: number, limit: number) => {
+/* -------------------------------------------------------------------------- */
+/* GET ALL                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const useLandingPages = () => {
 	return useQuery({
-		queryKey: ["landing-pages", page, limit],
-		queryFn: () => getLandingPages(page, limit),
-		placeholderData: (prev) => prev,
+		queryKey: ["landing"],
+		queryFn: getLandingPages,
 	});
 };
 
-export const useSearchLandingPages = (
-	title: string,
-	page: number,
-	limit: number,
-) => {
+/* -------------------------------------------------------------------------- */
+/* GET BY ID                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export const useLandingPage = (id: string) => {
 	return useQuery({
-		queryKey: ["landing-pages-search", title, page, limit],
-		queryFn: () => searchLandingPages(title, page, limit),
-		enabled: !!title,
-		placeholderData: (prev) => prev,
+		queryKey: ["landing", id],
+		queryFn: () => getLandingPageById(id),
+		enabled: !!id,
 	});
 };
 
-export const useOpportunityOptions = (enabled = true) =>
-	useQuery({
-		queryKey: ["opportunities", "all"],
-		queryFn: getAllOpportunities,
-		enabled,
-	});
+/* -------------------------------------------------------------------------- */
+/* CREATE                                                                     */
+/* -------------------------------------------------------------------------- */
 
-export const useDeleteLandingPage = () => {
+export const useCreateLanding = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: deleteLandingPage,
+		mutationFn: createLanding,
+
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["landing-pages"] });
+			queryClient.invalidateQueries({
+				queryKey: ["landing"],
+			});
 		},
 	});
 };
 
-export const useCreateLandingPage = () => {
+/* -------------------------------------------------------------------------- */
+/* UPDATE                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export const useUpdateLanding = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: createLandingPage,
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["landing-pages"] });
+		mutationFn: updateLanding,
+
+		onSuccess: (_, variables) => {
+			queryClient.invalidateQueries({
+				queryKey: ["landing"],
+			});
+
+			queryClient.invalidateQueries({
+				queryKey: ["landing", variables.id],
+			});
 		},
 	});
 };
 
-export const useUpdateLandingPage = () => {
+/* -------------------------------------------------------------------------- */
+/* DELETE                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export const useDeleteLanding = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: ({
-			id,
-			data,
-		}: {
-			id: string;
-			data: Parameters<typeof updateLandingPage>[1];
-		}) => updateLandingPage(id, data),
+		mutationFn: deleteLanding,
 
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["landing-pages"] });
+			queryClient.invalidateQueries({
+				queryKey: ["landing"],
+			});
 		},
 	});
 };

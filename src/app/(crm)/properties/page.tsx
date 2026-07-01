@@ -98,7 +98,7 @@ const Properties = () => {
 					/>
 				</div>
 
-				<button
+				{/* <button
 					onClick={() => setIsAddModalOpen(true)}
 					className="h-full px-6 flex items-center gap-2 hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-300 group cursor-pointer"
 				>
@@ -109,7 +109,7 @@ const Properties = () => {
 					<span className="hidden md:block uppercase text-xs font-bold tracking-widest">
 						New Property
 					</span>
-				</button>
+				</button> */}
 			</div>
 
 			{/* --- GRID LAYOUT --- */}
@@ -229,8 +229,11 @@ const Properties = () => {
 							</div>
 						))
 					) : (
+						// <div className="col-span-full text-center text-[#DBD6AC]/60 text-sm uppercase tracking-widest py-12">
+						// 	No properties found matching &quot;{search}&quot;
+						// </div>
 						<div className="col-span-full text-center text-[#DBD6AC]/60 text-sm uppercase tracking-widest py-12">
-							No properties found matching &quot;{search}&quot;
+							No properties found
 						</div>
 					)}
 				</div>

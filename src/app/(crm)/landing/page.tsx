@@ -16,22 +16,60 @@ import {
 import Image from "next/image";
 import { format } from "date-fns";
 import ViewLandingModal from "./components/ViewLandingModal";
-import type { PropertyListing } from "./data/MOCK_LANDING";
-import { landingPageData } from "./data/MOCK_LANDING";
+import { useLandingPages, useDeleteLanding } from "@/queries/landing.query";
+import type { LandingPage } from "@/api/landing.api";
+import AddLandingPageModal from "./components/AddLandingPageModal";
+import EditLandingPageModal from "./components/EditLandingPageModal";
+import DeleteConfirmationModal from "@/components/DeleteConfirmationModal";
+import PageLoader from "@/components/PageLoader";
 
-const Properties = () => {
+const LandingPage = () => {
 	const [selectedProperty, setSelectedProperty] =
-		useState<PropertyListing | null>(null);
+		useState<LandingPage | null>(null);
+	const [deletingProperty, setDeletingProperty] =
+		useState<LandingPage | null>(null);
+
 	const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+	const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+	const { data, isLoading } = useLandingPages();
+
+	const { mutate: deleteLanding } = useDeleteLanding();
+
+	const landingPageData = data?.data ?? [];
+
 	const [search, setSearch] = useState("");
 
 	const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setSearch(e.target.value);
 	};
 
-	const handleView = (property: PropertyListing) => {
+	const handleAdd = () => {
+		setSelectedProperty(null);
+		setIsAddModalOpen(true);
+	};
+
+	const handleView = (property: LandingPage) => {
 		setSelectedProperty(property);
 		setIsViewModalOpen(true);
+	};
+
+	const handleEdit = (property: LandingPage) => {
+		setSelectedProperty(property);
+		setIsEditModalOpen(true);
+	};
+
+	const handleDelete = () => {
+		if (!deletingProperty) return;
+
+		deleteLanding(deletingProperty._id, {
+			onSuccess: () => {
+				setDeletingProperty(null);
+				setIsDeleteOpen(false);
+			},
+		});
 	};
 
 	const filteredProperties = landingPageData.filter((property) => {
@@ -41,6 +79,7 @@ const Properties = () => {
 
 		return [
 			property.title,
+			property.slug,
 			property.status,
 			property.currency,
 			property.address.city,
@@ -50,6 +89,8 @@ const Properties = () => {
 			.filter(Boolean)
 			.some((value) => value.toLowerCase().includes(query));
 	});
+
+	if (isLoading) return <PageLoader />;
 
 	return (
 		<div className="bg-[#2F4F4D] -m-4 min-h-screen text-[#DBD6AC] font-cormorant overflow-x-hidden flex flex-col">
@@ -77,9 +118,7 @@ const Properties = () => {
 				</div>
 
 				<button
-					onClick={() => {
-						// TODO: Open Add Property Modal
-					}}
+					onClick={handleAdd}
 					className="h-full px-6 flex items-center gap-2 hover:bg-[#DBD6AC] hover:text-[#2F4F4D] transition-all duration-300 group cursor-pointer"
 				>
 					<Plus
@@ -97,20 +136,18 @@ const Properties = () => {
 			<div className="p-4 flex-1">
 				<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
 					{filteredProperties.map((property) => {
-						const primaryImage =
-							property.images.find((img) => img.isPrimary) ||
-							property.images[0];
+						const primaryImage = property.images[0];
 
 						return (
 							<div
-								key={property.id}
+								key={property._id}
 								className="group flex flex-col border border-[#DBD6AC]/10 bg-black/10"
 							>
 								{/* Image Header */}
 								<div className="h-64 relative overflow-hidden">
 									<Image
-										src={primaryImage.url}
-										alt={primaryImage.alt}
+										src={primaryImage}
+										alt={property.title}
 										fill
 										className="object-cover transition-transform duration-1000 group-hover:scale-110"
 									/>
@@ -124,6 +161,18 @@ const Properties = () => {
 										>
 											{property.status}
 										</span>
+									</div>
+
+									{/* Slug */}
+									<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/70 to-transparent px-4 py-3">
+										<p className="text-[11px] tracking-widest text-[#DBD6AC] drop-shadow-md">
+											<span className="opacity-90 font-bold uppercase">
+												Slug:
+											</span>{" "}
+											<span className="font-semibold lowercase">
+												landing/{property.slug}
+											</span>
+										</p>
 									</div>
 								</div>
 
@@ -183,10 +232,7 @@ const Properties = () => {
 									{/* Footer Actions */}
 									<div className="mt-auto pt-6 border-t border-[#DBD6AC]/10 flex justify-between items-center">
 										<button
-											onClick={() => {
-												// TODO: Open View Property Modal
-												console.log("View", property);
-											}}
+											onClick={() => handleView(property)}
 											className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold hover:text-white transition-all cursor-pointer"
 										>
 											<Eye size={14} /> View Details
@@ -196,24 +242,19 @@ const Properties = () => {
 											<Pencil
 												size={16}
 												className="hover:text-blue-400 transition-colors cursor-pointer"
-												onClick={() => {
-													// TODO: Open Update Property Modal
-													console.log(
-														"Edit",
-														property,
-													);
-												}}
+												onClick={() =>
+													handleEdit(property)
+												}
 											/>
 
 											<Trash2
 												size={16}
 												className="cursor-pointer hover:text-red-400 transition-colors"
 												onClick={() => {
-													// TODO: Open Delete Confirmation Modal
-													console.log(
-														"Delete",
+													setDeletingProperty(
 														property,
 													);
+													setIsDeleteOpen(true);
 												}}
 											/>
 										</div>
@@ -225,13 +266,52 @@ const Properties = () => {
 				</div>
 			</div>
 
-			<ViewLandingModal
-				property={selectedProperty}
-				isOpen={isViewModalOpen}
-				onClose={() => setIsViewModalOpen(false)}
+			{selectedProperty && (
+				<ViewLandingModal
+					property={selectedProperty}
+					isOpen={isViewModalOpen}
+					onClose={() => setIsViewModalOpen(false)}
+				/>
+			)}
+
+			{isAddModalOpen && (
+				<AddLandingPageModal
+					isOpen={isAddModalOpen}
+					onClose={() => setIsAddModalOpen(false)}
+					onCreate={(property) => {
+						console.log(property);
+
+						// later:
+						// mutate(property)
+
+						setIsAddModalOpen(false);
+					}}
+				/>
+			)}
+
+			{selectedProperty && (
+				<EditLandingPageModal
+					property={selectedProperty}
+					isOpen={isEditModalOpen}
+					onClose={() => {
+						setIsEditModalOpen(false);
+						setSelectedProperty(null);
+					}}
+				/>
+			)}
+
+			<DeleteConfirmationModal
+				isOpen={isDeleteOpen}
+				onClose={() => {
+					setIsDeleteOpen(false);
+					setDeletingProperty(null);
+				}}
+				onConfirm={handleDelete}
+				title="Delete Landing Page?"
+				description="Are you sure you want to delete this landing page? This action cannot be undone."
 			/>
 		</div>
 	);
 };
 
-export default Properties;
+export default LandingPage;

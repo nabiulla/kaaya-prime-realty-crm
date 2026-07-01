@@ -254,7 +254,6 @@ export const landingPageData: PropertyListing[] = [
 			{
 				label: "Status",
 				value: "Active",
-				valueColor: "text-[#2F4F4D]",
 			},
 		],
 		amenities: [
