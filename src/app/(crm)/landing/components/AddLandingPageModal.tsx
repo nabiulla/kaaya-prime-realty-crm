@@ -544,21 +544,27 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 									onClick={() =>
 										fileInputRef.current?.click()
 									}
-									className="h-32 border border-dashed border-[#DBD6AC]/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-[#DBD6AC]/40 transition-all"
+									className="h-32 border border-dashed border-[#DBD6AC]/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-[#DBD6AC]/40 transition-all text-center p-2"
 								>
 									<Upload
 										size={18}
 										className="text-[#DBD6AC]/40"
 									/>
-									<span className="text-[8px] uppercase tracking-widest text-[#DBD6AC]/40">
-										Add Images
-									</span>
+									<div className="flex flex-col items-center">
+										<span className="text-[11px] uppercase tracking-widest text-[#DBD6AC]/40">
+											Add Images
+										</span>
+										<span className="text-[10px] text-[#DBD6AC]/30 mt-1">
+											(JPG, PNG only)
+										</span>
+									</div>
 								</div>
+
 								<input
 									type="file"
 									ref={fileInputRef}
 									onChange={handleImageUpload}
-									accept="image/*"
+									accept="image/jpeg, image/png"
 									multiple
 									className="hidden"
 								/>
@@ -1295,22 +1301,27 @@ const AddLandingPageModal = ({ isOpen, onClose }: AddLandingPageModalProps) => {
 												onClick={() =>
 													floorPlanInputRef.current?.click()
 												}
-												className="h-24 w-full md:w-1/2 border border-dashed border-[#DBD6AC]/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-[#DBD6AC]/40 transition-all"
+												className="h-24 w-full md:w-1/2 border border-dashed border-[#DBD6AC]/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-[#DBD6AC]/40 transition-all text-center p-2"
 											>
 												<Upload
 													size={18}
 													className="text-[#DBD6AC]/40"
 												/>
-												<span className="text-[8px] uppercase tracking-widest text-[#DBD6AC]/40">
-													Upload Floor Plan
-												</span>
+												<div className="flex flex-col items-center">
+													<span className="text-[11px] uppercase tracking-widest text-[#DBD6AC]/40">
+														Upload Floor Plan
+													</span>
+													<span className="text-[10px] text-[#DBD6AC]/30 mt-1">
+														(JPG, PNG only)
+													</span>
+												</div>
 											</div>
 										)}
 										<input
 											type="file"
 											ref={floorPlanInputRef}
 											onChange={handleFloorPlanUpload}
-											accept="image/*"
+											accept="image/jpeg, image/png"
 											className="hidden"
 										/>
 									</div>

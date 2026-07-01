@@ -525,7 +525,7 @@ const EditLandingPageModal = ({
 									type="file"
 									ref={fileInputRef}
 									onChange={handleImageUpload}
-									accept="image/*"
+									accept="image/jpeg, image/png"
 									multiple
 									className="hidden"
 								/>
@@ -1285,7 +1285,7 @@ const EditLandingPageModal = ({
 											type="file"
 											ref={floorPlanInputRef}
 											onChange={handleFloorPlanUpload}
-											accept="image/*"
+											accept="image/jpeg, image/png"
 											className="hidden"
 										/>
 									</div>

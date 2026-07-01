@@ -120,7 +120,9 @@ const ViewLandingModal = ({
 					<div className="py-7 px-5 md:px-10 mx-auto">
 						{/* Description */}
 						<div
-							className="prose prose-invert prose-lg max-w-none text-[#DBD6AC]/90 leading-relaxed font-sans italic opacity-90"
+							className="prose prose-invert prose-lg max-w-none
+										text-[#DBD6AC]/90 leading-relaxed font-sans italic opacity-90
+										[&>p]:mb-6 [&>p:last-child]:mb-0"
 							dangerouslySetInnerHTML={{
 								__html: property.description,
 							}}
