@@ -79,23 +79,25 @@ export const DesktopCareers = ({
 
 				{/* Resume / CV */}
 				<div className="border-r border-[#DBD6AC]/10 flex flex-col items-center justify-center px-4">
-					<FileText size={14} className="mb-2 opacity-30" />
+					<FileText size={16} className="mb-2 text-[#DBD6AC]/60" />
 
 					{career.cv?.url ? (
 						<a
 							href={career.cv.url}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#DBD6AC] hover:text-white transition-colors"
+							className="group inline-flex items-center gap-2 rounded-full border border-[#DBD6AC]/30 bg-[#DBD6AC]/10 px-3 py-1.5 text-xs font-medium text-[#DBD6AC] transition-all duration-200 hover:border-[#DBD6AC] hover:bg-[#DBD6AC] hover:text-[#1B2A2F]"
 						>
-							<span className="truncate max-w-[100px] font-bold">
-								{career.cv.altText || "View CV"}
-							</span>
-
-							<Download size={10} />
+							<Download
+								size={14}
+								className="transition-transform group-hover:translate-y-0.5"
+							/>
+							<span>View CV</span>
 						</a>
 					) : (
-						<span className="text-[10px] opacity-40">No CV</span>
+						<span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/40">
+							No CV
+						</span>
 					)}
 				</div>
 

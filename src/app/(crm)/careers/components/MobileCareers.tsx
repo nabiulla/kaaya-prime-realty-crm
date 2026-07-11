@@ -70,18 +70,28 @@ export const MobileCareers = ({
 							href={career.cv.url}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="flex items-center gap-1.5 text-[10px] uppercase font-bold tracking-wider text-[#DBD6AC] hover:text-white transition-colors cursor-pointer"
+							className="group flex items-center gap-1.5 px-3 py-1 bg-[#DBD6AC]/5 hover:bg-[#DBD6AC]/15 border border-[#DBD6AC]/20 hover:border-[#DBD6AC]/50 rounded text-[10px] uppercase font-bold tracking-wider text-[#DBD6AC] hover:text-white transition-all duration-200 cursor-pointer"
 						>
-							<FileText size={10} />
+							<FileText
+								size={12}
+								className="opacity-70 group-hover:opacity-100 transition-opacity"
+							/>
 
-							<span className="truncate max-w-[150px]">
+							<span className="truncate max-w-[150px] transition-colors">
 								{career.cv.altText || "View CV"}
 							</span>
 
-							<Download size={10} className="ml-1" />
+							<Download
+								size={12}
+								className="opacity-70 group-hover:translate-y-[1px] group-hover:opacity-100 transition-all duration-200"
+							/>
 						</a>
 					) : (
-						<span className="text-[10px] opacity-40">No CV</span>
+						<div className="flex items-center gap-1.5 px-3 py-1 opacity-40 select-none">
+							<span className="text-[10px] uppercase font-bold tracking-wider">
+								No CV
+							</span>
+						</div>
 					)}
 				</div>
 
