@@ -71,7 +71,7 @@ const ViewLandingModal = ({
 							</h2>
 
 							<div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#DBD6AC]/50 bg-black/70 backdrop-blur-md px-4 py-2 shadow-lg">
-								<span className="text-[10px] uppercase tracking-[0.25em] text-[#DBD6AC] font-bold">
+								<span className="hidden lg:block text-[10px] uppercase tracking-[0.25em] text-[#DBD6AC] font-bold">
 									Slug:
 								</span>
 
