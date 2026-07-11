@@ -13,6 +13,7 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
 		"/settings",
 		"/users",
 		"/properties",
+		"/careers",
 	],
 
 	editor: [
@@ -23,5 +24,5 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
 		"/properties",
 	],
 
-	manager: ["/dashboard", "/leads", "/properties", "/reports"],
+	manager: ["/dashboard", "/leads", "/properties", "/reports", "/careers"],
 };

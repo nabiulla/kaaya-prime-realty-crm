@@ -9,6 +9,7 @@ import {
 	Mail,
 	Users,
 	Home,
+	Briefcase,
 } from "lucide-react";
 
 export const CRM_MENU_ITEMS = [
@@ -21,6 +22,7 @@ export const CRM_MENU_ITEMS = [
 	{ name: "Reports", icon: BarChart3, href: "/reports" },
 	// { name: "Landing Pages", icon: Target, href: "/landing-pages" },
 	{ name: "Landing Pages", icon: Target, href: "/landing" },
+	{ name: "Careers", icon: Briefcase, href: "/careers" },
 	{ name: "Users", icon: Users, href: "/users" },
 	// { name: "Settings", icon: Settings, href: "/settings" },
 ];
