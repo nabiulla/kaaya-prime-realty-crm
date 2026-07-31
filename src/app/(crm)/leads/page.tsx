@@ -11,6 +11,7 @@ import { Lead } from "@/api/leads.api";
 import PageLoader from "@/components/PageLoader";
 import { useDebounce } from "use-debounce";
 import { toast } from "sonner";
+import { ExportLeads } from "./components/ExportLeads";
 
 const Leads = () => {
 	const [search, setSearch] = useState("");
@@ -109,6 +110,8 @@ const Leads = () => {
 						</div>
 					)}
 				</div>
+
+				<ExportLeads />
 			</div>
 
 			<div className="md:hidden p-4">

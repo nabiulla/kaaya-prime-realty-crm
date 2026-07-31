@@ -84,3 +84,30 @@ export const searchLeadsByName = async (
 
 	return data;
 };
+
+/* -------------------------------------------------------------------------- */
+/* GET LEADS BY DATE                                                          */
+/* -------------------------------------------------------------------------- */
+
+export interface GetLeadsByDateResponse {
+	success: boolean;
+	message: string;
+	data: Lead[];
+}
+
+export const getLeadsByDate = async (
+	startDate?: string,
+	endDate?: string,
+): Promise<GetLeadsByDateResponse> => {
+	const { data } = await api.get<GetLeadsByDateResponse>(
+		"/lead/lead-by-date",
+		{
+			params: {
+				startDate,
+				endDate,
+			},
+		},
+	);
+
+	return data;
+};

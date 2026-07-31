@@ -1,7 +1,12 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getLeads, deleteLead, searchLeadsByName } from "@/api/leads.api";
+import {
+	getLeads,
+	deleteLead,
+	searchLeadsByName,
+	getLeadsByDate,
+} from "@/api/leads.api";
 
 /* -------------------------------------------------------------------------- */
 /* GET LEADS                                                                  */
@@ -39,4 +44,19 @@ export const useSearchLeads = (name: string, page: number, limit: number) =>
 		queryFn: () => searchLeadsByName(name, page, limit),
 		enabled: !!name,
 		placeholderData: (prev) => prev,
+	});
+
+/* -------------------------------------------------------------------------- */
+/* GET LEADS BY DATE                                                          */
+/* -------------------------------------------------------------------------- */
+
+export const useLeadsByDate = () =>
+	useMutation({
+		mutationFn: ({
+			startDate,
+			endDate,
+		}: {
+			startDate?: string;
+			endDate?: string;
+		}) => getLeadsByDate(startDate, endDate),
 	});
